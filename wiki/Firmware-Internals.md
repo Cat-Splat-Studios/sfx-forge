@@ -195,8 +195,8 @@ Four limits:
 - **A pad played, or a note 36 to 51 from outside, selects that sound**, so `mix_select` is told to the host with it.
 - **A value from the host between two steps is rounded and not said back.** The host and the device can then differ
   by up to half a step of 127.
-- **In the plugin's Editor view** the mixer is 17 more groups, and mute and solo are plain two-step values. Nobody
-  has seen this on a screen.
+- **In the plugin's Editor view** the mixer is 17 more groups, and mute and solo are plain two-step values. This
+  was seen once in REAPER, on 22 Dec 2026, as far as MIX 7.
 
 Three things to keep:
 

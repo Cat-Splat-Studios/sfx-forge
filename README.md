@@ -68,7 +68,8 @@ Built with the VIBE FM SDK. v1.0, firmware 1.7.2 (released on 25 Nov 2026, the G
 
 - **Tested:** the synth, the device UI and the device side of the link, in the SDK's tools. The Unity package, in Unity 6.3 with the demo project's editor and Play mode tests.
 - **The hub's Playground:** it runs there. Its maker has played it there many times.
-- **Not tried yet:** the hardware, the plugin, a DAW and a mixer controller.
+- **The plugin in a DAW:** in the VIBE FM plugin (0.9.1, VST3) in REAPER 7.41 on Windows it was run once, on 22 Dec 2026: it loaded, played notes from the DAW, followed the DAW's tempo, and came back with its song after the project was saved and opened again. Nobody listened: the sound was measured from renders.
+- **Not tried yet:** the hardware and a mixer controller.
 - **The link** was run against the SDK's emulator over a virtual MIDI cable, last with firmware 1.7.0 on 24 Nov 2026 (the six link tests, once, with the build before one text of the LINK page's footer was corrected; the recorded session once the day before, with the 1.7.0 build of that day, before the beat was added; PERFORM was not open in them). It was not run with 1.7.1 or 1.7.2.
 
 **New in firmware 1.7.2: hardening.** No new feature. Three new stress tests came with it. Two of them gave the
@@ -101,8 +102,8 @@ protocol allows the pieces in any order.
 The tests are under [Build](#build): `tests/stress-fuzz.mjs` (a short run of it is now part of `sh build.sh`),
 `tests/stress-flows.sh` and `tests/midi-torture`. The last one was built and its ports listed, and no more: nothing
 was sent to a port and the plugin was never under it. `sh build.sh` and `tests/dotnet` were run with 1.7.2 and pass.
-The link tests against the emulator, the Unity runs and the videos were not run again, and nobody has run 1.7.2 in
-the plugin, a DAW or on the hardware. In the hub's Playground its maker has played it many times.
+The link tests against the emulator, the Unity runs and the videos were not run again, and nobody has run 1.7.2 on the hardware.
+In the plugin it was run once, in REAPER, on 22 Dec 2026 (see Status above). In the hub's Playground its maker has played it many times.
 
 **New in firmware 1.7.1: the mixer for the host.** The firmware now reports its mixer to the host as parameters, as
 the VIBE FM SDK's mixer convention asks of a firmware with tracks (SDK 11): for each of the song's 16 sounds
@@ -121,7 +122,7 @@ back. Now the tour changes only the sound it selected itself, and puts that one 
 
 The mixer is tested by one script only. `tests/check-mixer.mjs` (27 lines of `ok`) runs the built firmware on
 `tests/host.mjs` and calls the SDK's own host functions for parameters (`vibe_wasm_param_set`, `_value`, `_changed`).
-Nobody has tried it with a real mixer controller, in the VIBE FM plugin, in a DAW or in the Playground. The checks
+Nobody has tried it with a real mixer controller or in the Playground. In the VIBE FM plugin in REAPER the 71 parameters were listed and Volume, a pan and the selected sound were set from the DAW, once, on 22 Dec 2026; no fader was automated and no mute or solo was set there. The checks
 of the package's core without Unity (`tests/dotnet`) were run with 1.7.1 and pass. The link
 tests against the emulator, the Unity runs and the videos were not run again with 1.7.1.
 
@@ -535,9 +536,9 @@ The mixer's parameters stand four a sound (level, pan, mute, solo: sound 1's, th
   selected pad's number in whichever kit is chosen, as on the MIX page.
 
 Tested by `tests/check-mixer.mjs` on the built firmware, through the SDK's own host functions (`vibe_wasm_param_set`,
-`_value`, `_changed`). Not tried: a real mixer controller, the VIBE FM plugin, a DAW, the Playground. In the
-plugin's Editor view the mixer is 17 more groups, and a mute or a solo is a plain value of two steps: that is read
-from the list, nobody has seen it on a screen.
+`_value`, `_changed`). Not tried: a real mixer controller, the Playground. In the VIBE FM plugin in REAPER the 71 parameters were listed and Volume, a pan and the selected sound were set from the DAW, once, on 22 Dec 2026; no fader was automated and no mute or solo was set there. In the
+plugin's Editor view the mixer is 17 more groups, and a mute or a solo is a plain value of two steps: the groups
+were seen there as far as MIX 7, the rest is read from the list.
 
 **Patch bytes** (28, each 0–127): `version(2) engine(0–4)`, then 25 parameters, then `checksum` = the sum of the
 first 27 bytes `& 0x7F`. The parameters, in order: `base_freq pitch_env_amt pitch_env_time a b noise_mix filter_cutoff

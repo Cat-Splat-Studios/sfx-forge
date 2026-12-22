@@ -172,8 +172,8 @@ decides.
 
 Version 1.0. The firmware in this repository is 1.7.2; the last one released is 1.7.1 (25 Nov 2026). 1.7.2 is
 1.7.1 made hard against a host that sends what it should not: no feature is new. The firmware passes its scripted
-tests; the Unity suites and the link tests were last run with 1.7.0. It has not been run on the hardware or in the
-VIBE FM plugin, and nobody has listened to the newest features. The whole list is on
+tests; the Unity suites and the link tests were last run with 1.7.0. It has not been run on the hardware. In the VIBE FM plugin it was run once, in REAPER, on 22 Dec 2026: it loaded,
+played, followed the tempo and came back after a save. Nobody has listened to the newest features. The whole list is on
 [What Is Tested](What-Is-Tested).
 
 ### Do the device and the package have to be the same version?

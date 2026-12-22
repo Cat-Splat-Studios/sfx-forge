@@ -1230,7 +1230,7 @@ In C# and the scripts:
     rest is read from the code.
 - **The mixer with a real host** (firmware 1.7.1). `tests/check-mixer.mjs` drives the SDK's own host functions in
   the `.wasm` (`vibe_wasm_param_set`, `_value`, `_changed`) through `tests/host.mjs`. Nobody has tried the mixer
-  with a real mixer controller, in the VIBE FM plugin, in a DAW or in the Playground. So nobody has seen a
+  with a real mixer controller or in the Playground. In the VIBE FM plugin in REAPER the 71 parameters were listed and Volume, a pan and the selected sound were set from the DAW, once, on 22 Dec 2026; no fader was automated and no mute or solo was set there. So nobody has seen a
   controller's faders and lights follow the MIX page, recorded or played a DAW's automation of a fader, or looked
   at the 71 parameters and their groups in a host's list. Also unchecked: a song from a game and DEMO as causes of
   a report (the check tries the encoders, the pads, DATA, ALL ON, NEW and UNDO; the rest is read from the code),

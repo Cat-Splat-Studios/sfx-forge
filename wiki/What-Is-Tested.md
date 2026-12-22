@@ -30,7 +30,9 @@ flowchart LR
 - **Stressed by scripts** (firmware 1.7.2): a fuzzer as a wrong host on the built firmware, and the whole firmware on
   two threads as a native build. Not under the real plugin: [Hard and wrong use](#hard-and-wrong-use).
 - **Tested against the emulator:** the link, with songs whose patterns all have 16 steps.
-- **Never:** the hardware, the VIBE FM plugin, any platform but Windows x64, any Unity but 6000.3.8f1. Nobody has
+- **Once, in the VIBE FM plugin:** 0.9.1 (VST3) in REAPER 7.41 on Windows, 22 Dec 2026. Firmware 1.7.2 loaded, played
+  notes from the DAW, followed the DAW's tempo and came back with its song after a save. The sound was measured, not heard.
+- **Never:** the hardware, any platform but Windows x64, any Unity but 6000.3.8f1. Nobody has
   listened to the newest features (PERFORM, the beat) or played them by hand. Nobody has worked the mixer from a
   mixer controller or a DAW (firmware 1.7.1).
 
