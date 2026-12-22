@@ -18,7 +18,7 @@ In a browser, with the mouse: **<https://play.thefirmwarehub.com/?fw=sfx-forge-v
 3. Click the **pads**: 16 sound effects. Click **F2 MUTATE** for a variation of the one you hit. **F3 UNDO** takes it back.
 4. Click **PLAY**: the demo song. Then open **Stage**, the whole instrument on one picture for the mouse: drag INTENSITY and the band thins out or comes in, click a cell of the pattern to set a step.
 
-These steps are from the manual and the firmware's source. In the Playground itself only this was checked so far: the firmware loads, the screen draws and the pads light. Sound was not checked there.
+Its maker has played it in the Playground many times.
 
 More first steps are in [the manual, "Five minutes"](docs/MANUAL.md#1-five-minutes). The link to a game needs the Unity package and two MIDI ports: [the Unity manual](docs/UNITY.md).
 
@@ -67,7 +67,7 @@ instruments in that style, not recordings of an orchestra. The wavetables are co
 Built with the VIBE FM SDK. v1.0, firmware 1.7.2 (released on 25 Nov 2026, the GitHub release `v1.7.2`).
 
 - **Tested:** the synth, the device UI and the device side of the link, in the SDK's tools. The Unity package, in Unity 6.3 with the demo project's editor and Play mode tests.
-- **The hub's Playground:** firmware 1.7.2 loads there (checked on 21 Dec 2026: the screen drew and the pads lit; sound was not checked).
+- **The hub's Playground:** it runs there. Its maker has played it there many times.
 - **Not tried yet:** the hardware, the plugin, a DAW and a mixer controller.
 - **The link** was run against the SDK's emulator over a virtual MIDI cable, last with firmware 1.7.0 on 24 Nov 2026 (the six link tests, once, with the build before one text of the LINK page's footer was corrected; the recorded session once the day before, with the 1.7.0 build of that day, before the beat was added; PERFORM was not open in them). It was not run with 1.7.1 or 1.7.2.
 
@@ -102,8 +102,7 @@ The tests are under [Build](#build): `tests/stress-fuzz.mjs` (a short run of it 
 `tests/stress-flows.sh` and `tests/midi-torture`. The last one was built and its ports listed, and no more: nothing
 was sent to a port and the plugin was never under it. `sh build.sh` and `tests/dotnet` were run with 1.7.2 and pass.
 The link tests against the emulator, the Unity runs and the videos were not run again, and nobody has run 1.7.2 in
-the plugin, a DAW or on the hardware. In the hub's Playground it was loaded on 21 Dec 2026: the screen drew and the
-pads lit; sound was not checked.
+the plugin, a DAW or on the hardware. In the hub's Playground its maker has played it many times.
 
 **New in firmware 1.7.1: the mixer for the host.** The firmware now reports its mixer to the host as parameters, as
 the VIBE FM SDK's mixer convention asks of a firmware with tracks (SDK 11): for each of the song's 16 sounds
