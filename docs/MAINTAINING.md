@@ -34,7 +34,7 @@ It describes the repository at firmware 1.7.2, song format 6, patch format 2.
 | `docs/` | The manuals, their pictures (`img/`), the scripts that draw the pictures (`shots.mjs`, `figures.py`, `unity_figures.py`) and make the videos (`video/`) |
 | `fmhub.json` | The firmware's card on The Firmware Hub: its text, its kind, its colour and its picture, `docs/card.png` (480 x 480, the pads of `sfx-forge/icon.png`). The hub reads it from the default branch |
 | `tools/` | `strip_wasm_debug.py` (called by `build.sh`) and `make_unity_package.py` (writes the package repository) |
-| `videos/` | The five finished videos, committed. Its README says how each is made |
+| `videos/` | The six finished videos, committed. Its README says how each is made |
 | `build/` | The built firmware: `sfx-forge.wasm`, `.json`, `.zip`. Git-ignored |
 | `out/` | Everything the tests and scripts write. Git-ignored. Safe to delete; `out/unity-work` then has to be made again (below) |
 | `.tools/` | The VIBE FM SDK and Zig. Git-ignored. Not ours: never edit it |

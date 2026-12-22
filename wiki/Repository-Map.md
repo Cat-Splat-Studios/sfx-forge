@@ -83,7 +83,7 @@ tools/
   strip_wasm_debug.py      takes debug sections out of the built .wasm (called by build.sh)
   make_unity_package.py    writes the package repository from this one
 
-videos/                    the five finished videos, committed, with a README
+videos/                    the six finished videos, committed, with a README 
 wiki/                      this wiki: pages, img/, figures/
 build.sh                   builds the firmware and runs its checks
 README.md                  the front page: build, the checks, the link

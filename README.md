@@ -1,45 +1,75 @@
 # SFX FORGE
 
-Sound effects, instruments and adaptive music for games, on **VIBE FM** (and, later, the M-VAVE FM-1). Two kits of 16
-synthesized sounds – SFX for the game's sound effects, MUSIC for the band its song plays – from five engines (one of
-them a wavetable synth), with envelopes, an LFO, chorus, delay and reverb; a MUTATE button for instant variations; a
-step sequencer with notes, velocity and length, a grid of 1/16, 1/32 or 1/64 for each pattern, a pattern that loops
-while you play into it, undo, an arrangement, a page that shows the whole pattern as a grid,
-automation for every knob, a mixer, and layers that follow the game's intensity; and a live MIDI/SysEx link to a game
-engine. What you make on the device plays in the game with the same engine. In Unity the package also has tools for
-designing sounds without the device: new sounds of a kind, variants, variation sets, batch baking, level matching, and
-a sound as a line of text.
+Design a game's sound effects and its adaptive music on the **VIBE FM**.
+Press SEND for the song or EXPORT for a sound, and a running Unity game plays it with the same synth engine.
 
-**[The manual](docs/MANUAL.md)** explains all of it: making sound effects, writing and mixing music, and getting both
-into a game. In a hurry: **[the cheat sheet](docs/img/cheatsheet.png)** is every page and shortcut on one picture.
+<a href="videos/sfx-forge-in-60s.mp4"><img src="docs/card.png" width="300" alt="SFX FORGE in 60 seconds, the video"></a>
 
-**[The Unity manual](docs/UNITY.md)** is its sibling for the game's side: the package, the three ways to play a sound,
-adaptive music, the link to the device, recipes, and the showcase game as a worked example.
+**[Watch: SFX FORGE in 60 seconds](videos/sfx-forge-in-60s.mp4)** (1:10, captions, no voice). GitHub does not play a video file in its page: "View raw" there downloads it.
 
-**[The wiki](wiki/Home.md)** is the easy way in: many short pages, each about one thing, with diagrams and
-step-by-step paths for the device, for Unity and for the code. Its pages are in `wiki/` and are published to the
-GitHub wiki by `tools/publish_wiki.py`; `tools/check_wiki.py` checks every link, picture and diagram
-([wiki/README.md](wiki/README.md)).
+More videos: [the device, a tour](videos/sfx-forge-tour.mp4) (2:23) · [building a song](videos/sfx-forge-build-a-song.mp4) (3:44) · [the link to Unity](videos/sfx-forge-unity-link.mp4) (0:31) · [the showcase game](videos/sfx-forge-unity-showcase.mp4) (1:56) · [how it works in Unity](videos/sfx-forge-unity-how-it-works.mp4) (4:07). [How they were made](videos/README.md).
 
-**Online:** this repository is <https://github.com/Cat-Splat-Studios/sfx-forge>, with [the wiki](https://github.com/Cat-Splat-Studios/sfx-forge/wiki) beside it. The
-Unity package alone, ready for the Package Manager, is <https://github.com/Cat-Splat-Studios/sfx-forge-unity>.
+## Try it
 
-**[The videos](videos/README.md)** are in `videos/`: five of them, the current ones, made by scripts from the firmware
-and the game themselves. Start with [the tour of the device](videos/sfx-forge-tour.mp4).
+In a browser, with the mouse: **<https://play.thefirmwarehub.com/?fw=sfx-forge-vibe>** (its page on the hub: <https://thefirmwarehub.com/firmware/sfx-forge/>).
+
+1. Click **Power on**. The browser allows sound only after a click.
+2. Click **MENU**. The tour plays and names what the firmware can do, a caption at a time, in about 40 seconds. Any key ends it.
+3. Click the **pads**: 16 sound effects. Click **F2 MUTATE** for a variation of the one you hit. **F3 UNDO** takes it back.
+4. Click **PLAY**: the demo song. Then open **Stage**, the whole instrument on one picture for the mouse: drag INTENSITY and the band thins out or comes in, click a cell of the pattern to set a step.
+
+These steps are from the manual and the firmware's source. In the Playground itself only this was checked so far: the firmware loads, the screen draws and the pads light. Sound was not checked there.
+
+More first steps are in [the manual, "Five minutes"](docs/MANUAL.md#1-five-minutes). The link to a game needs the Unity package and two MIDI ports: [the Unity manual](docs/UNITY.md).
+
+## What it uses of the VIBE
+
+| VIBE feature | What SFX FORGE does with it | Where in the source |
+|---|---|---|
+| The 16 pads and their lights | They play the kit's 16 sounds. On SEQ they are the pattern's steps. On PERFORM, F1 to F4 make them steps, sounds, mutes or patterns. On the sound pages each is lit in its engine's colour, and white while its sound plays. On the song's pages the lights show steps, patterns, the intensity, automation points or mutes. | [`fw_events.h`](sfx-forge/fw_events.h) (`VIBE_EV_PAD`), [`fw_draw.h`](sfx-forge/fw_draw.h) (`vibe_led_pad`) |
+| The 480x320 screen | Fourteen pages on the six K keys. The sound pages draw the selected sound: its shape, its wave, its envelope, its filter. PERFORM draws the whole pattern as a grid. | [`fw_draw.h`](sfx-forge/fw_draw.h), [`fw_draw_sound.h`](sfx-forge/fw_draw_sound.h), [`fw_draw_pages.h`](sfx-forge/fw_draw_pages.h) |
+| The encoders | Encoders 1 to 4 are the four values the page shows. DATA selects a sound. A is the volume, or the tempo on the song's pages. B is the scale or the bar's length. | [`fw_pages.h`](sfx-forge/fw_pages.h) (`encoder`) |
+| The keys and notes in | The keys play the selected sound in tune. A held step takes its note from a key. Notes 36 to 51 from a DAW or a game play the pads. | [`fw_events.h`](sfx-forge/fw_events.h) (`VIBE_EV_NOTE`) |
+| The stage, 960x540, with the mouse | The whole instrument on one picture: pads, the sound's values to drag, the pattern of every sound to click, INTENSITY, the patterns and the arrangement. Click, drag, wheel, right button, SHIFT and CTRL. | [`firmware.json`](sfx-forge/firmware.json), [`fw_stage_input.h`](sfx-forge/fw_stage_input.h), [`fw_stage_draw.h`](sfx-forge/fw_stage_draw.h) |
+| MIDI out and SysEx: the link | Pads go out as notes, the LINK page's encoders as CC 20 to 25. EXPORT sends one sound and SEND the song with its 16 sounds, as SysEx. The game sends sounds, a song, the intensity and a pattern cue back. | [`fw_link.h`](sfx-forge/fw_link.h), [`fw_protocol.h`](sfx-forge/fw_protocol.h), [`fw_events.h`](sfx-forge/fw_events.h) (`VIBE_EV_MIDI`, `VIBE_EV_SYSEX`) |
+| The DAW's tempo and song position | While the DAW plays, the song follows its position and tempo. Else it runs on its own clock. | [`fw_audio.h`](sfx-forge/fw_audio.h) (`vibe_transport`) |
+| DAW parameters: 71 | Volume, four values a game moves (pitch, cutoff, timbre, level), INTENSITY, then the mixer for a host: level, pan, mute and solo for each of 16 sounds, and the selected sound. | [`fw_sounds.h`](sfx-forge/fw_sounds.h) (`PARAMS`), [`fw_pages.h`](sfx-forge/fw_pages.h) (`mix_report`, `mix_from_host`) |
+| Storage | SAVE keeps both kits, the song with its mix, and the beat. They load at the start. | [`fw_store.h`](sfx-forge/fw_store.h) |
+| A controller's page | Every frame it names the open page and the four encoders with their values, for a MIDI controller with a screen. | [`fw_draw.h`](sfx-forge/fw_draw.h) (`vibe_link_page`), [`fw_draw_parts.h`](sfx-forge/fw_draw_parts.h) (`vibe_link_encoder`) |
+
+**On the VIBE Box.** The SDK's hardware page says the Box has no pads, no keys, no ENTER and no LEFT / MENU / RIGHT. Firmware 1.7.2 was written for the VIBE FM with pads. Read from its source, and not tried on a Box: choosing a sound (DATA), shaping it (K1 to K4, the encoders), PRESET, MUTATE, UNDO and RANDOM (each plays the sound), PLAY and STOP, INTENSITY, the mixer's levels and pans, EXPORT, SEND and SAVE need no pads. The mixer's mutes and solos are on the pads. Setting a step on the device needs the pads. Playing by hand and recording a take need the pads, the keys, or notes from outside: the same page says notes reach the Box over MIDI, and the firmware takes them (notes 36 to 51 play the 16 sounds, any other note plays the selected sound in tune). The same page says the host makes the pushes of encoders 1 to 4 into pads 1 to 4 for a firmware that does not ask for them itself, and 1.7.2 does not; that would give four of the 16 pads. The kit key is SHIFT + ENTER, and SHIFT + DATA pressed counts as it. The pattern is chosen with LEFT / RIGHT, or with encoder 1 on the SONG page. The tour needs MENU.
+
+## What is in it
+
+- **Two kits of 16 sounds.** SFX is the game's sound effects. MUSIC is the band its song plays. 16 named sound effects and 23 named instruments to start from.
+- **Five engines**, one of them a wavetable synth, with envelopes, an LFO, a filter, chorus, delay and reverb.
+- **MUTATE**: a new variation of a sound at each press, with UNDO.
+- **A step sequencer**: 8 patterns, notes, velocity and length, a grid of 1/16, 1/32 or 1/64 for each pattern, a pattern that loops while you play into it, ERASE, UNDO.
+- **A song**: an arrangement, automation for every knob, a mixer, and layers that follow the game's INTENSITY.
+- **PERFORM**: a page that shows the whole pattern as a grid.
+- **The link**: live MIDI and SysEx to a game engine. What you make on the device plays in the game with the same engine.
+- **In Unity**, the package also has tools for designing sounds without the device: new sounds of a kind, variants, variation sets, batch baking, level matching, and a sound as a line of text.
 
 Everything is synthesized: there are no samples in it. Its strings, brass, choir and bells are synthesizer
 instruments in that style, not recordings of an orchestra. The wavetables are computed from sums of harmonics in
 `core/sfx_wavetable.h`; nothing is taken from another instrument.
 
-![SFX FORGE](sfx-forge/icon.png)
+**Read more**
 
-Built with the VIBE FM SDK. Status: v1.0, firmware 1.7.2 (released on 25 Nov 2026, the GitHub release `v1.7.2`). The synth, the device UI and the device side of the link are
-tested in the SDK's tools; the Unity package is tested in Unity 6.3 with the demo project's editor and Play mode tests.
-Not tried yet: the hardware, the plugin and a mixer controller. The link was run against the SDK's emulator over a
-virtual MIDI cable, last
-with firmware 1.7.0 on 24 Nov 2026 (the six link tests, once, with the build before one text of the LINK page's
-footer was corrected; the recorded session once the day before, with the 1.7.0 build of that day, before the beat
-was added; PERFORM was not open in them). It was not run with 1.7.1 or 1.7.2.
+- **[The manual](docs/MANUAL.md)**: making sound effects, writing and mixing music, and getting both into a game.
+- **[The cheat sheet](docs/img/cheatsheet.png)**: every page and shortcut on one picture.
+- **[The Unity manual](docs/UNITY.md)**: the package, the three ways to play a sound, adaptive music, the link to the device, recipes, and the showcase game as a worked example.
+- **[The wiki](wiki/Home.md)**: many short pages, each about one thing, with diagrams and step-by-step paths for the device, for Unity and for the code. Its pages are in `wiki/` and are published to the GitHub wiki by `tools/publish_wiki.py`; `tools/check_wiki.py` checks every link, picture and diagram ([wiki/README.md](wiki/README.md)).
+- **Online**: this repository is <https://github.com/Cat-Splat-Studios/sfx-forge>, with [the wiki](https://github.com/Cat-Splat-Studios/sfx-forge/wiki) beside it. The Unity package alone, ready for the Package Manager, is <https://github.com/Cat-Splat-Studios/sfx-forge-unity>.
+
+## Status
+
+Built with the VIBE FM SDK. v1.0, firmware 1.7.2 (released on 25 Nov 2026, the GitHub release `v1.7.2`).
+
+- **Tested:** the synth, the device UI and the device side of the link, in the SDK's tools. The Unity package, in Unity 6.3 with the demo project's editor and Play mode tests.
+- **The hub's Playground:** firmware 1.7.2 loads there (checked on 21 Dec 2026: the screen drew and the pads lit; sound was not checked).
+- **Not tried yet:** the hardware, the plugin, a DAW and a mixer controller.
+- **The link** was run against the SDK's emulator over a virtual MIDI cable, last with firmware 1.7.0 on 24 Nov 2026 (the six link tests, once, with the build before one text of the LINK page's footer was corrected; the recorded session once the day before, with the 1.7.0 build of that day, before the beat was added; PERFORM was not open in them). It was not run with 1.7.1 or 1.7.2.
 
 **New in firmware 1.7.2: hardening.** No new feature. Three new stress tests came with it. Two of them gave the
 firmware what no correct host sends, and this was found and fixed:
@@ -72,7 +102,8 @@ The tests are under [Build](#build): `tests/stress-fuzz.mjs` (a short run of it 
 `tests/stress-flows.sh` and `tests/midi-torture`. The last one was built and its ports listed, and no more: nothing
 was sent to a port and the plugin was never under it. `sh build.sh` and `tests/dotnet` were run with 1.7.2 and pass.
 The link tests against the emulator, the Unity runs and the videos were not run again, and nobody has run 1.7.2 in
-the plugin, a DAW, the Playground or on the hardware.
+the plugin, a DAW or on the hardware. In the hub's Playground it was loaded on 21 Dec 2026: the screen drew and the
+pads lit; sound was not checked.
 
 **New in firmware 1.7.1: the mixer for the host.** The firmware now reports its mixer to the host as parameters, as
 the VIBE FM SDK's mixer convention asks of a firmware with tracks (SDK 11): for each of the song's 16 sounds
@@ -161,7 +192,7 @@ song's pages; F4 held erases during a take; the keys that throw a whole song or 
 | `docs/` | the manual, and `figures.py`, which builds its pictures from the firmware's own screenshots |
 | `docs/UNITY.md` | the Unity manual: the package and the showcase, with its own figures (`docs/img/unity-*.png`, built by `docs/unity_figures.py` from the song file and the recorded takes in `out/unity-video/`; its pictures of the editor UI, `unity-inspector-*.png`, are copied by the same script from `out/inspector-shots/`: `SFXFORGE_FIGURES=inspectors python docs/unity_figures.py` after the inspectors' tests ran) |
 | `docs/MAINTAINING.md` | [the maintainer's guide](docs/MAINTAINING.md): the map of the code, how to build and test everything, what to read first, recipes for common changes, what must never break |
-| `videos/` | the five finished videos, the current ones, committed (42 MB). Its [README](videos/README.md) says what each shows and how to make it again. The scripts that make them are in `docs/video/` |
+| `videos/` | the six finished videos, the current ones, committed (48 MB). Its [README](videos/README.md) says what each shows and how to make it again. The scripts that make them are in `docs/video/` |
 | `docs/video/make_videos.py` | makes the two videos (a feature tour, and building the demo song piece by piece) from scripts of key presses: the firmware renders its own display and sound, ffmpeg joins them. Results: [`videos/sfx-forge-tour.mp4`](videos/sfx-forge-tour.mp4) and [`videos/sfx-forge-build-a-song.mp4`](videos/sfx-forge-build-a-song.mp4); what is made on the way stays in `out/video/` |
 | `tests/emulator-link.mjs` | the device's end of the link without hands: opens the SDK's emulator in a Chrome of its own, allows it MIDI and presses its keys. With `Tests/LinkTakes.cs` and `Tests/LinkSession.cs` in the showcase it tests the link end to end |
 | `docs/video/make_link_video.py` | makes [`videos/sfx-forge-unity-link.mp4`](videos/sfx-forge-unity-link.mp4) from one recorded session: the emulator and the game side by side, with what crossed the MIDI ports |
