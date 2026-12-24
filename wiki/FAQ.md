@@ -188,7 +188,7 @@ decides.
 
 ### How finished is it?
 
-Version 1.0. The firmware in this repository is 1.8.0 (22 Dec 2026); the last one released is 1.7.2 (25 Nov 2026).
+Version 1.0. The firmware in this repository is 1.8.0 (22 Dec 2026); it was released on 24 Dec 2026, and 1.7.2 before it on 25 Nov 2026.
 1.8.0 is 1.7.2 with a second way to every job that needed a pad, a key, ENTER, LEFT, MENU or RIGHT, for a VIBE Box:
 nothing a pad or a key did changed, and no format. The firmware passes its scripted tests (1.8.0, 22 Dec 2026); the
 Unity suites and the link tests were last run with 1.7.0. It has not been run on the hardware, neither a VIBE FM nor

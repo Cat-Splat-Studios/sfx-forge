@@ -66,7 +66,7 @@ instruments in that style, not recordings of an orchestra. The wavetables are co
 
 ## Status
 
-Built with the VIBE FM SDK. v1.0, firmware 1.8.0 (22 Dec 2026). The last GitHub release is `v1.7.2`, firmware 1.7.2 of 25 Nov 2026.
+Built with the VIBE FM SDK. v1.0, firmware 1.8.0 (22 Dec 2026). The GitHub release `v1.8.0` of 24 Dec 2026 holds it; the one before is `v1.7.2`, firmware 1.7.2 of 25 Nov 2026.
 
 - **Tested:** the synth, the device UI and the device side of the link, in the SDK's tools. The Unity package, in Unity 6.3 with the demo project's editor and Play mode tests.
 - **The hub's Playground:** firmware 1.7.2 runs there. Its maker has played it there many times. By 24 Dec 2026 its maker ran 1.8.0 there too, and on the SDK's emulator page: it ran and played, with pads and keys, as 1.7.2 does. The new ways without pads were not tried by hand there.

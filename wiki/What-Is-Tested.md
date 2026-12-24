@@ -54,7 +54,7 @@ was built and checked with SDK 31 only. Every scene's `audio.wav` and `midi.json
 is byte for byte what the source of 1.7.2 gives with the same SDK and Zig. `tests/dotnet` was run the same day, on
 the build before those two changes, which touch nothing it reads: its identity checks expect the identity of 1.8.0.
 
-Firmware 1.7.2 is the last one released (25 Nov 2026). It was run with SDK 27 and with SDK 28, with the same
+Firmware 1.8.0 was released on 24 Dec 2026, firmware 1.7.2 on 25 Nov 2026. 1.7.2 was run with SDK 27 and with SDK 28, with the same
 result; the built `.wasm` was the same file both times (285292 bytes).
 
 The other three rows are as the reference documents record their last run, made with firmware 1.7.0 (with PERFORM

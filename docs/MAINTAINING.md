@@ -153,7 +153,7 @@ is not to be compared with the rows above it, which older SDKs gave. A build of 
 all checks too, before the last two small changes to the source, and gave another hash, as another SDK does; the
 final source was built and checked with SDK 31 only. Every scene's `audio.wav` and `midi.json` (26 files) came out
 byte for byte as the source of 1.7.2 gives them with the same SDK and Zig: that is how it was shown that 1.8.0
-changes nothing a pad or a key did. 1.8.0 has no GitHub release yet.
+changes nothing a pad or a key did. 1.8.0 was released on 24 Dec 2026 (the GitHub release `v1.8.0`), with the files of that build.
 
 The manifest is not in the `.wasm`. When the `license` of `sfx-forge/firmware.json` became `GPL-3.0-or-later`
 (24 Nov 2026), the hash stayed `f5235435…`, with the SDK in `.tools` and with the one in `out/sdk-latest`, and
