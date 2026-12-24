@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
-"""SFX FORGE in about a minute: one short video for the hub card, cut from the committed videos in videos/.
+"""SFX FORGE in about a minute: the short video for the hub card.
 
-Nothing is recorded again. The pictures and the sound are pieces of videos/sfx-forge-tour.mp4 and
-videos/sfx-forge-unity-link.mp4, between two caption cards drawn here in the same colours and fonts.
+The card's video (videos/sfx-forge-in-60s.mp4) is the cut "box":   python docs/video/make_hub_video.py box
+Its first 38 seconds are the take "box" of make_videos.py (out/video/sfx-forge-box.mp4, which
+`python docs/video/make_videos.py box` makes first: firmware 1.8.0 played with only the controls a VIBE Box has, beside
+a drawing of those controls), then a piece of videos/sfx-forge-unity-link.mp4, then an end card. It writes
+videos/sfx-forge-in-60s.mp4, and on the way out/hub-video/cut-box.wav. See BOX_SEGMENTS below.
 
-Run from anywhere:   python docs/video/make_hub_video.py
-It writes            videos/sfx-forge-in-60s.mp4
-and on the way       out/hub-video/cut.wav (the sound track before it is encoded)
+The cut before it, with pads, was the card's video until 24 Dec 2026:   python docs/video/make_hub_video.py
+Nothing is recorded again for it: it is pieces of videos/sfx-forge-tour.mp4 and videos/sfx-forge-unity-link.mp4
+between two caption cards. It writes out/hub-video/sfx-forge-in-60s-with-pads.mp4 and out/hub-video/cut.wav, and
+nothing in videos/.
+
+Run from anywhere.
 
 Needs ffmpeg on the PATH, Pillow and numpy.
 """
@@ -48,6 +54,50 @@ TOUR_CAPTIONS = [
     (3.50, 10.10, "The SFX kit: sixteen synthesised sound effects, one on each pad."),
 ]
 
+# ---- the second cut: `make_hub_video.py box` ---------------------------------------------------------------------
+# A source with a folder in its name is taken from the repository's root, not from videos/. The Box take is one
+# piece of film in two pieces of this table, cut where it is silent (K5 at 12.40), so that its sound effects can be
+# brought up and its music down: the frames run on without a gap. The link piece begins where the game's title
+# screen goes (3.0 s in the link video) and ends where the device leaves its SONG page. The card is 5 s after the
+# 0.2 s in which it comes over the last picture.
+BOX_SEGMENTS = [
+    ("clip", "out/video/sfx-forge-box.mp4",  0.00,  12.40,  1.5, "No pads: five sound effects with DATA, MUTATE and "
+                                                                 "UNDO with F2 and F3"),
+    ("clip", "out/video/sfx-forge-box.mp4", 12.40,  37.93, -2.0, "No pads: the sequencer, steps by tap and by encoder, "
+                                                                 "pattern B, the song, INTENSITY, the effects, a mute"),
+    ("clip", "sfx-forge-unity-link.mp4",     2.90,  19.40,  2.8, "The full VIBE FM in the emulator beside the running "
+                                                                 "game; SEND, and the song has arrived in the game"),
+    ("card", "box-end",                      0.00,   5.20,  0.0, "End card: what it is for, the version, the tour, the "
+                                                                 "licence, the repository; the game's music runs out "
+                                                                 "under it"),
+]
+BOX_RAMPS = {
+    2: (16.5, 3.0, -1.8),  # the link: the game's music starts quietly and grows, so its first seconds are up more
+}
+# The sound of a piece can run on under the card after it, so that the card is not silent:
+# number of the piece: seconds over which it is let down at the card's end.
+BOX_TAILS = {2: 2.6}
+# A piece's own fade at its end, where FADE_OUT is too short. The Box take stops in the middle of a bar.
+BOX_FADES = {1: 0.40}
+# An ffmpeg filter for a piece's sound. The link video's sound rests 0.04 off the middle: what is under 20 Hz is
+# not heard and is left out, as make_videos.py leaves it out of the Box take.
+BOX_FILTERS = {2: "highpass=f=20"}
+# The link piece's chapter and caption in this cut. Each begins by saying that this is the full device, because the
+# seconds before it show none of its pads. (from, to, chapter, caption), seconds in the link video. There SEND is
+# pressed at 12.03, the device's display says SONG SENT from 12.5 to 14, and the list on the screen has the song's
+# arrival from 12.5 to the end of the piece: the last caption says what that line of the list says, and no more.
+BOX_LINK_CAPTIONS = [
+    (0.00, 11.00, "THE FULL VIBE FM, AND A GAME",
+     "The full VIBE FM, the one with pads, in the SDK's emulator, recorded with firmware 1.7.0. Beside it runs a "
+     "Unity game; two MIDI ports join them."),
+    (11.00, 15.00, "THE FULL VIBE FM: SEND",
+     "The full VIBE FM, firmware 1.7.0: SEND on its SONG page sends 16 sounds and the song to the running game."),
+    (15.00, 99.0, "THE FULL VIBE FM: THE GAME HAS THE SONG",
+     "The full VIBE FM, firmware 1.7.0: the song has arrived, 2,487 bytes and 16 sounds in 27 messages. The game's "
+     "music player has it."),
+]
+BOX_OUT = os.path.join("videos", "sfx-forge-in-60s.mp4")
+
 CORNER = "SFX FORGE  ·  in about a minute"  # top right, on the cards and over each source's own label
 
 # The link video's own captions are drawn again here with other times, because in the source the SEND caption is
@@ -80,7 +130,7 @@ CEILING = 0.85  # the whole track is turned down if a sample is above this
 # ---- the look of docs/video/make_videos.py and make_link_video.py ---------------------------------------------------
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 VIDEOS = os.path.join("videos")
-OUT = os.path.join("videos", "sfx-forge-in-60s.mp4")
+OUT = os.path.join("out", "hub-video", "sfx-forge-in-60s-with-pads.mp4")
 WORK = os.path.join("out", "hub-video")
 FPS = 30
 RATE = 48000
@@ -139,6 +189,16 @@ def card(which):
             font=font(40, False),
             fill=DIM,
         )
+    elif which == "box-end":
+        d.text((60, 44), "SFX FORGE", font=font(54), fill=EMBER)
+        # (what the firmware is for, not what was done in this video)
+        d.text((160, 180), "Design a game's sound effects", font=font(76), fill=TEXT)
+        d.text((160, 284), "and adaptive music on the VIBE.", font=font(76), fill=TEXT)
+        d.text((160, 414), "Firmware 1.8.0. SHIFT + PLAY: the tour.", font=font(76), fill=EMBER)
+        d.text((160, 534), "Open source, GPL-3.0-or-later.", font=font(76), fill=TEXT)
+        d.rectangle([160, 684, 1760, 685], fill=LINE)
+        d.text((160, 720), "github.com/Cat-Splat-Studios/sfx-forge", font=font(60), fill=EMBER)
+        d.text((160, 824), "Cat Splat Studios", font=font(34, False), fill=DIM)
     else:
         d.text((60, 44), "SFX FORGE", font=font(54), fill=EMBER)
         d.text((160, 330), "Everything synthesised.", font=font(76), fill=TEXT)
@@ -149,12 +209,17 @@ def card(which):
     return im
 
 
+def where(source):
+    """A source's file: in videos/, or, with a folder in its name, from the repository's root."""
+    return os.path.join(*source.split("/")) if "/" in source else os.path.join(VIDEOS, source)
+
+
 def clip_frames(source, start, count):
     """The frames of a piece of a video, one RGB picture after the other."""
     p = subprocess.Popen(
         # fmt: off
         [
-            "ffmpeg", "-v", "error", "-ss", "%.3f" % start, "-i", os.path.join(VIDEOS, source), "-frames:v", str(count),
+            "ffmpeg", "-v", "error", "-ss", "%.3f" % start, "-i", where(source), "-frames:v", str(count),
             "-vf", "fps=%d,scale=%d:%d" % (FPS, W, H), "-f", "rawvideo", "-pix_fmt", "rgb24", "-",
         ],
         # fmt: on
@@ -173,13 +238,16 @@ def clip_frames(source, start, count):
     p.wait()
 
 
-def clip_sound(source, start, samples):
+def clip_sound(source, start, samples, sound=None):
+    """The sound of a piece of a video. sound: an ffmpeg filter for it, if it is not taken as it is."""
     p = subprocess.run(
         # fmt: off
         [
             "ffmpeg", "-v", "error", "-ss", "%.3f" % start, "-t", "%.3f" % (samples / RATE + 0.1),
-            "-i", os.path.join(VIDEOS, source), "-vn", "-f", "f32le", "-ac", "2", "-ar", str(RATE), "-",
-        ],
+            "-i", where(source), "-vn",
+        ]
+        + (["-af", sound] if sound else [])
+        + ["-f", "f32le", "-ac", "2", "-ar", str(RATE), "-"],
         # fmt: on
         capture_output=True,
         check=True,
@@ -190,9 +258,23 @@ def clip_sound(source, start, samples):
     return out
 
 
+def the_cut(box):
+    """The tables of one cut: its pieces, their slopes, the link's captions, the file, the tails, the fades and
+    the filters."""
+    if box:
+        return BOX_SEGMENTS, BOX_RAMPS, BOX_LINK_CAPTIONS, BOX_OUT, BOX_TAILS, BOX_FADES, BOX_FILTERS
+    return SEGMENTS, RAMPS, LINK_CAPTIONS, OUT, {}, {}, {}
+
+
 def main():
     os.chdir(ROOT)
     os.makedirs(WORK, exist_ok=True)
+    # which cut: with "box" the card's video, written to videos/; without it the earlier cut with pads, to out/
+    box = "box" in sys.argv[1:]
+    SEGMENTS, RAMPS, LINK_CAPTIONS, OUT, tails, fades, filters = the_cut(box)  # in here these names are the chosen cut's
+    for source in sorted({s[1] for s in SEGMENTS if s[0] == "clip"}):
+        if not os.path.exists(where(source)):
+            raise SystemExit(where(source) + " is not there. Nothing was written.")
     counts = [int(round((b - a) * FPS)) for _, _, a, b, _, _ in SEGMENTS]
     total = sum(counts)
     print("length: %.2f s, %d frames" % (total / FPS, total))
@@ -203,15 +285,17 @@ def main():
     for n, (kind, source, a, b, gain, _) in enumerate(SEGMENTS):
         samples = counts[n] * RATE // FPS
         if kind == "card":
-            parts.append(np.zeros((samples, 2), np.float32))
+            if n - 1 not in tails:  # with a tail the piece before has brought this card's sound
+                parts.append(np.zeros((samples, 2), np.float32))
             continue
-        x = clip_sound(source, a, samples) * 10 ** (gain / 20)
+        under = counts[n + 1] * RATE // FPS if n in tails else 0  # the sound that runs on under the card after it
+        x = clip_sound(source, a, samples + under, filters.get(n)) * 10 ** (gain / 20)
         i = int(FADE_IN * RATE)
-        o = int((LAST_FADE_OUT if n == clips[-1] else FADE_OUT) * RATE)
+        o = int((tails[n] if n in tails else fades[n] if n in fades else LAST_FADE_OUT if n == clips[-1] else FADE_OUT) * RATE)
         x[:i] *= np.linspace(0, 1, i, dtype=np.float32)[:, None]
         if n in RAMPS:
             before_end, seconds, db = RAMPS[n]
-            r0 = len(x) - int(before_end * RATE)
+            r0 = samples - int(before_end * RATE)
             r1 = r0 + int(seconds * RATE)
             x[r0:r1] *= (10 ** (np.linspace(0, db, r1 - r0, dtype=np.float32) / 20))[:, None]
             x[r1:] *= 10 ** (db / 20)
@@ -223,7 +307,7 @@ def main():
     if peak > CEILING:
         sound *= CEILING / peak
     print("sound: peak %.3f before, %.3f after" % (peak, float(np.abs(sound).max())))
-    wav = os.path.join(WORK, "cut.wav")
+    wav = os.path.join(WORK, "cut-box.wav" if box else "cut.wav")
     o = wave.open(wav, "wb")
     o.setnchannels(2)
     o.setsampwidth(2)
@@ -257,6 +341,8 @@ def main():
             pictures = (still.copy() for _ in range(counts[n]))
         else:
             pictures = clip_frames(source, a, counts[n])
+        # a piece that begins where the piece before ended, in the same source, is the same film: no cross-fade
+        runs_on = n > 0 and SEGMENTS[n - 1][:2] == (kind, source) and SEGMENTS[n - 1][3] == a
         for j, im in enumerate(pictures):
             d = ImageDraw.Draw(im)
             # a decoded video's background is a shade off BG: what is painted over takes the picture's own shade
@@ -271,6 +357,8 @@ def main():
                         d.text((60, 44), chapter, font=big, fill=EMBER)
                         for m, line in enumerate(wrap(d, text, cap, 1800)[:2]):
                             d.text((60, 900 + m * 50), line, font=cap, fill=TEXT)
+            elif kind == "clip" and "box" in source:
+                pass  # the Box take keeps its own label, top right: it says what the picture is
             elif kind == "clip":
                 t = a + j / FPS
                 d.rectangle([1400, 46, W, 108], fill=ground)  # the source's own label, top right
@@ -279,12 +367,12 @@ def main():
                         d.rectangle([0, 830, W, 960], fill=ground)
                         for m, line in enumerate(wrap(d, text, tour_cap, 1800)[:2]):
                             d.text((60, 842 + m * 54), line, font=tour_cap, fill=TEXT)
-            if kind == "clip":
+            if kind == "clip" and "box" not in source:
                 d.text((W - 60 - d.textlength(CORNER, font=corner), 62), CORNER, font=corner, fill=DIM)
             # the source's own progress bar is taken away; this video's is drawn
             d.rectangle([0, H - 14, W, H], fill=ground)
             d.rectangle([0, H - 6, int(W * k / max(1, total - 1)), H], fill=EMBER)
-            if before is not None and j < DISSOLVE:
+            if before is not None and j < DISSOLVE and not runs_on:
                 im = Image.blend(before, im, (j + 1) / (DISSOLVE + 1))
             ff.stdin.write(im.tobytes())
             last = im

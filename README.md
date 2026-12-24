@@ -5,7 +5,7 @@ Press SEND for the song or EXPORT for a sound, and a running Unity game plays it
 
 <a href="videos/sfx-forge-in-60s.mp4"><img src="docs/card.png" width="300" alt="SFX FORGE in 60 seconds, the video"></a>
 
-**[Watch: SFX FORGE in 60 seconds](videos/sfx-forge-in-60s.mp4)** (1:10, captions, no voice). GitHub does not play a video file in its page: "View raw" there downloads it.
+**[Watch: SFX FORGE in 60 seconds](videos/sfx-forge-in-60s.mp4)** (1:00, captions, no voice). Its first 38 seconds are played with only the controls a VIBE Box has, by a script; then the full VIBE FM sends a song to a running Unity game. GitHub does not play a video file in its page: "View raw" there downloads it.
 
 More videos: [the device, a tour](videos/sfx-forge-tour.mp4) (2:23) · [building a song](videos/sfx-forge-build-a-song.mp4) (3:44) · [the link to Unity](videos/sfx-forge-unity-link.mp4) (0:31) · [the showcase game](videos/sfx-forge-unity-showcase.mp4) (1:56) · [how it works in Unity](videos/sfx-forge-unity-how-it-works.mp4) (4:07). [How they were made](videos/README.md).
 

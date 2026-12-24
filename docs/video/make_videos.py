@@ -10,6 +10,18 @@ way (the script of key presses, the firmware's pictures and sound) goes to out/v
 
 device.png is the device as the VIBE FM SDK's emulator draws it (github.com/Vibe-FM-SDK/vibe-fm-sdk, Apache-2.0),
 captured from the emulator at its own size, 1600 x 860. Without that file a plain drawing of the controls is used.
+
+    python docs/video/make_videos.py boxtest
+
+is a ten-second test of a take played with a VIBE Box's controls only (no pads, no keys): DATA and the encoders
+pressed, taps on the display. Its picture is a plain drawing of those controls, made here, not a picture of the device.
+It goes to out/video/boxtest.mp4 and not to videos/.
+
+    python docs/video/make_videos.py box
+
+is the take for a short video without pads: 38 seconds, played with those controls only - the sound effects, MUTATE,
+the sequencer, the song and its INTENSITY, a mute on the mixer. It goes to out/video/sfx-forge-box.mp4, and not to
+videos/ either.
 """
 
 import json
@@ -39,6 +51,19 @@ BUTTON = {
 }
 # fmt: on
 ENCODER = {"1": 0, "2": 1, "3": 2, "4": 3, "A": 4, "B": 5, "DATA": 6}
+# an encoder pressed is a button: DATA 24, the four over the display 64-67, A 68, B 69 (tests/host.mjs: DATA_PUSH,
+# X1-X6)
+PUSH = {"1": 64, "2": 65, "3": 66, "4": 67, "A": 68, "B": 69, "DATA": 24}
+# a finger on the display: an event of type 16, id 0 as it comes down and 2 as it goes up, value y * 512 + x
+TOUCH = 16
+TOUCH_DOWN = 0
+TOUCH_UP = 2
+# how long a press and a tap last. (DATA held for a good half second would be FOCUS.)
+PRESS = 0.08
+# how long a pressed encoder stays lit; how long the finger is seen over the display before it touches, and after
+LIT = 0.4
+TAP_LEAD = 0.25
+TAP_SHOWN = 0.4
 NOTE = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
 
@@ -57,13 +82,17 @@ def font(size, bold=True):
 
 # An event in a take is what the SDK's wasmtest hands the firmware: [type, id, down, value] - type 1 a pad, 3 a button,
 # 4 an encoder, 5 a raw MIDI message, 9 a note of the keyboard (the SDK's VIBE_EV_... numbers; docs/shots.mjs writes
-# its scenes the same way).
+# its scenes the same way). A VIBE Box's own: an encoder pressed is a button too (PUSH), a tap is type 16 (TOUCH).
 class Take:
-    """A script: what is pressed when, and what the video says about it."""
+    """A script: what is pressed when, and what the video says about it. box: the picture is the drawn panel of a
+    VIBE Box's controls, without pads and keys, and not the VIBE FM. label: the whole line top right, where
+    "SFX FORGE" and the title are not enough."""
 
-    def __init__(self, name, title):
+    def __init__(self, name, title, box=False, label=None):
         self.name = name
         self.title = title
+        self.box = box
+        self.label = label
         self.t = 0.0
         self.events = []
         self.hits = []
@@ -150,6 +179,36 @@ class Take:
 
     def midi(self, status, data1, data2):
         self.events.append((self.t, [5, 0, 0, 0, status | data1 << 8 | data2 << 16]))
+
+    # ---- what a VIBE Box has in place of pads and keys. A control that is pressed is lit as "X" + its name (turned:
+    # "E" + its name), a tap as "T<x>,<y>,<r>": only the drawn Box panel knows these names.
+    def push(self, enc, label, gap=0.6):
+        """An encoder pressed, short: "1".."4", "A", "B" or "DATA"."""
+        self.events.append((self.t, [3, PUSH[enc], 1]))
+        self.events.append((self.t + PRESS, [3, PUSH[enc], 0]))
+        self.hit([], label)
+        self.hit(["X" + enc], label, min(LIT, gap - 0.1))  # (lit for a shorter time than the words: two stay two)
+        self.t += gap
+
+    def tap(self, x, y, label="TAP", gap=0.6, r=30):
+        """A finger on the display at (x, y), in its own 480 x 320 pixels: seen over the place first, then down, and up
+        again in the same place. gap counts from the touch. r: how large the finger mark is drawn (a larger one goes
+        round a small field and leaves its word to be read)."""
+        self.hit([], label, TAP_LEAD + 0.7)
+        self.hit(["T%d,%d,%d" % (x, y, r)], label, TAP_LEAD + TAP_SHOWN)
+        self.t += TAP_LEAD
+        self.events.append((self.t, [TOUCH, TOUCH_DOWN, 1, y * 512 + x]))
+        self.events.append((self.t + PRESS, [TOUCH, TOUCH_UP, 0, y * 512 + x]))
+        self.t += gap
+
+    def hold(self, seconds=1.2):
+        """What is pressed NOW stays bright for at least this long, or until the next thing is pressed. Called once,
+        when the take is written. No control is lit any longer for it."""
+        starts = sorted({(t0, what) for t0, _, _, what in self.hits})
+        for n, (t0, what) in enumerate(starts):
+            until = min([t0 + seconds] + [t for t, _ in starts[n + 1 :] if t > t0][:1])
+            if max(t1 for a, t1, _, w in self.hits if (a, w) == (t0, what)) < until:
+                self.hits.append((t0, until, set(), what))
 
 
 # ---- the drawing of the device: which control is in use ------------------------------------------------------------
@@ -325,6 +384,121 @@ def hardware(im, ox, oy, lit, shot):
             d.rounded_rectangle([x0, y0, x1, y1], 4, fill=(255, 138, 60, 235 if kind == "black" else 215))
 
 
+# ---- a VIBE Box's controls, drawn here: a plain panel in this file's own colours, and no picture of the device ------
+# (where the controls are in it is this file's own arrangement, for a clear picture, and not the device's)
+BOX_AT = (40, 136)  # where the panel is in the video, and its size
+BOX_SIZE = (1840, 664)
+BOX_SCREEN = (40, 40, 1.5)  # the display in the panel, and how much larger than its own 480 x 320
+BOX_KEYS = ("SHIFT", "RETURN", "HOME", "-", "+")
+BOX_PLAY = ("REC", "STOP", "PLAY")
+
+
+def box_place(name):
+    """The place of a control in the drawn Box panel: (x, y, w, h, kind); a knob's x, y is its middle and w its
+    radius. Encoders are "1".."4", "A", "B", "DATA"; the rest are the keys by their names."""
+    if name in ("1", "2", "3", "4"):
+        return (911 + (int(name) - 1) * 162, 112, 46, 0, "knob")
+    if name == "DATA":
+        return (1640, 128, 70, 0, "knob")
+    if name in ("A", "B"):
+        return (1559 + "AB".index(name) * 162, 462, 46, 0, "knob")
+    if name in ("-", "+"):  # two small keys in the place of one
+        return (1324 + "-+".index(name) * 78, 404, 68, 54, "key")
+    if name in BOX_KEYS:
+        return (838 + BOX_KEYS.index(name) * 162, 404, 146, 54, "key")
+    if name in BOX_PLAY:
+        return (838 + BOX_PLAY.index(name) * 162, 496, 146, 60, "key")
+    if name[0] == "F":
+        return (BOX_SCREEN[0] + (int(name[1:]) - 1) * 122, 546, 110, 46, "key")
+    if name[0] == "K":
+        return (838 + (int(name[1:]) - 1) * 162, 300, 146, 54, "key")
+    raise KeyError(name)
+
+
+# fmt: off
+BOX_CONTROLS = (
+    ["F%d" % n for n in range(1, 7)] + ["1", "2", "3", "4", "DATA"] + ["K%d" % n for n in range(1, 7)]
+    + list(BOX_KEYS) + ["A", "B"] + list(BOX_PLAY)
+)
+# fmt: on
+
+
+def box_knob(d, x, y, r, text, how, f):
+    """An encoder. how: "" as it rests, "turn" a ring around it, "press" a filled disc."""
+    if how == "turn":
+        d.ellipse([x - r - 15, y - r - 15, x + r + 15, y + r + 15], outline="#7A4622", width=4)
+        d.ellipse([x - r - 8, y - r - 8, x + r + 8, y + r + 8], outline=EMBER, width=5)
+    d.ellipse(
+        [x - r, y - r, x + r, y + r],
+        fill=EMBER if how == "press" else "#15110E",
+        outline=EMBER if how else "#6A584A",
+        width=3,
+    )
+    d.line([x, y - r + 7, x, y - r / 3], fill=BG if how == "press" else EMBER if how else TEXT, width=5)
+    # (the name stays where it is, clear of the ring, whether the knob is turned or not)
+    d.text((x, y + r + 46), text, font=f, fill=EMBER if how else TEXT, anchor="ms")
+
+
+def box_mark(d, x, y, r, alpha=255):
+    """The finger mark: two rings and nothing inside them, so that what is under the finger stays seen."""
+    d.ellipse([x - r - 3, y - r - 3, x + r + 3, y + r + 3], outline=(14, 11, 9, alpha), width=3)
+    d.ellipse([x - r + 5, y - r + 5, x + r - 5, y + r - 5], outline=(14, 11, 9, alpha), width=3)
+    d.ellipse([x - r, y - r, x + r, y + r], outline=(244, 235, 221, alpha), width=6)
+    d.ellipse([x - r - 11, y - r - 11, x + r + 11, y + r + 11], outline=(244, 235, 221, alpha * 2 // 5), width=3)
+
+
+def box_panel(im, ox, oy, lit, shot, taps=()):
+    """Draws the Box panel at (ox, oy): the display with the firmware's picture, the controls, and those in `lit`
+    lit - "E" + an encoder's name turned, "X" + its name pressed, a key by its name. taps: the finger marks on the
+    display, each ("T<x>,<y>,<r>", the seconds it still has): it fades as it goes."""
+    d = ImageDraw.Draw(im, "RGBA")
+    f = font(22)
+    k = BOX_SCREEN[2]
+    d.rounded_rectangle([ox, oy, ox + BOX_SIZE[0], oy + BOX_SIZE[1]], 16, fill=PANEL, outline=LINE, width=2)
+    sx, sy = ox + BOX_SCREEN[0], oy + BOX_SCREEN[1]
+    d.rectangle([sx - 4, sy - 4, sx + int(480 * k) + 3, sy + int(320 * k) + 3], fill="#0A0807", outline=LINE, width=2)
+    im.paste(shot.resize((int(480 * k), int(320 * k)), Image.LANCZOS), (sx, sy))
+    for name in BOX_CONTROLS:
+        x, y, w, h, kind = box_place(name)
+        if kind == "knob":
+            how = "press" if "X" + name in lit else "turn" if "E" + name in lit else ""
+            box_knob(d, ox + x, oy + y, w, name, how, f)
+        else:
+            on = name in lit
+            d.rounded_rectangle(
+                [ox + x, oy + y, ox + x + w, oy + y + h],
+                8,
+                fill=EMBER if on else "#2A221D",
+                outline=EMBER if on else "#4A3B31",
+                width=2,
+            )
+            # (the minus sign, U+2212: the hyphen of the font is too short for a key)
+            text = "\u2212" if name == "-" else name
+            sign = font(30) if name in "-+" else f
+            d.text((ox + x + w / 2, oy + y + h / 2), text, font=sign, fill=BG if on else TEXT, anchor="mm")
+    # what it is, and how a turn, a press and a tap are told apart: one line along the bottom, the legend ending
+    # where the keys end
+    note = font(21, False)
+    y = oy + 626
+    what = "a drawing of the VIBE Box's controls, not a picture of the device"
+    d.text((sx, y + 2), what, font=font(24, False), fill="#D9CBBB", anchor="ls")
+    x = ox + 838 + 5 * 162 + 146
+    for text, how in (("tapped", "tap"), ("pressed", "press"), ("turned", "turn")):
+        x -= d.textlength(text, font=note)
+        d.text((x, y), text, font=note, fill=DIM, anchor="ls")
+        x -= 22
+        if how == "tap":
+            d.ellipse([x - 9, y - 16, x + 9, y + 2], outline=TEXT, width=3)
+        elif how == "press":
+            d.ellipse([x - 9, y - 16, x + 9, y + 2], fill=EMBER)
+        else:
+            d.ellipse([x - 9, y - 16, x + 9, y + 2], outline=EMBER, width=3)
+        x -= 48
+    for name, left in taps:
+        x, y, r = (int(v) for v in name[1:].split(","))
+        box_mark(d, sx + x * k, sy + y * k, r, int(255 * min(1.0, left / 0.2)))
+
+
 def wrap(d, text, f, width):
     lines = []
     line = ""
@@ -337,10 +511,12 @@ def wrap(d, text, f, width):
     return lines + [line]
 
 
-def render(take, tail=1.5):
+def render(take, tail=1.5, to=None, sound=None):
     """A take becomes a video. In this order: the take is played to the firmware (a picture of the display a frame,
     and the sound); the page that stays the same is drawn; ffmpeg is started; then every frame is drawn - the
-    caption, the lit controls, the display - and handed to ffmpeg; the pictures are deleted."""
+    caption, the lit controls, the display - and handed to ffmpeg; the pictures are deleted.
+    to: the folder of the finished video, if it is not videos/. sound: an ffmpeg filter for the sound, if it is not
+    to go into the video as the firmware made it."""
     # ---- an empty folder for the pictures
     out = os.path.join(ROOT, "out", "video", take.name)
     os.makedirs(out, exist_ok=True)
@@ -367,13 +543,11 @@ def render(take, tail=1.5):
     real = os.path.exists(HW)
     base = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(base)
-    d.text(
-        (W - 60 - d.textlength("SFX FORGE  ·  " + take.title, font=font(24, False)), 62),
-        "SFX FORGE  ·  " + take.title,
-        font=font(24, False),
-        fill=DIM,
-    )
-    if real:  # the device, and its display again, larger
+    corner = take.label or "SFX FORGE  ·  " + take.title
+    d.text((W - 60 - d.textlength(corner, font=font(24, False)), 62), corner, font=font(24, False), fill=DIM)
+    if take.box:  # the Box panel, with the display in it, is drawn frame by frame
+        pass
+    elif real:  # the device, and its display again, larger
         base.paste(hardware_base(), (40, 140))
         d.rounded_rectangle([1262, 140, 1880, 566], 12, fill=PANEL, outline=LINE, width=2)
         d.text((1274, 574), "THE DISPLAY", font=font(18), fill=DIM)
@@ -385,16 +559,17 @@ def render(take, tail=1.5):
     hint = font(22, False)
 
     # ---- ffmpeg takes the frames as raw pictures on its input, and the sound from the file wasmtest wrote
-    os.makedirs(VIDEOS, exist_ok=True)
-    mp4 = os.path.join(VIDEOS, take.name + ".mp4")
+    os.makedirs(to or VIDEOS, exist_ok=True)
+    mp4 = os.path.join(to or VIDEOS, take.name + ".mp4")
     # fmt: off
     ff = subprocess.Popen(
         [
             "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H),
             "-r", str(FPS), "-i", "-", "-ss", "%.3f" % (first / FPS), "-i", os.path.join(out, "audio.wav"),
             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast",
-            "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", mp4,
-        ],
+        ]
+        + (["-af", sound] if sound else [])
+        + ["-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", mp4],
         stdin=subprocess.PIPE,
     )
     # fmt: on
@@ -423,7 +598,16 @@ def render(take, tail=1.5):
 
         # the chapter; the device with its lit controls and the display; what is pressed NOW; the caption
         d.text((60, 44), chapter, font=big, fill=EMBER)
-        if real:
+        if take.box:  # the panel over the whole width; under it what is pressed NOW, on one line, and the caption
+            taps = [(c, t1 - t) for t0, t1, cs, _ in take.hits if t0 <= t < t1 for c in cs if c[0] == "T"]
+            box_panel(im, BOX_AT[0], BOX_AT[1], lit - {c for c, _ in taps}, shot, taps)
+            d = ImageDraw.Draw(im)
+            if label or last:
+                d.text((80, 868), "NOW", font=hint, fill=DIM, anchor="ls")
+            d.text((154, 868), label or last, font=now, fill=TEXT if label else "#5A4A3E", anchor="ls")
+            for n, line in enumerate(wrap(d, text, cap, 1760)[:2]):
+                d.text((80, 906 + n * 54), line, font=cap, fill=TEXT)
+        elif real:
             hardware(im, 40, 140, lit, shot)
             im.paste(shot.resize((600, 400), Image.LANCZOS), (1271, 153))
             d = ImageDraw.Draw(im)
@@ -918,9 +1102,165 @@ def song():
     return v
 
 
+# ---- a test: ten seconds with a VIBE Box's controls only -----------------------------------------------------------
+def box_tile(n):
+    """The middle of tile n (1..16) of the 4 x 4 on SEQ, AUTO, SONG and MIX, in the display's pixels: the layout of
+    sfx-forge/fw_events.h (TILE_X 12, TILE_PX 59, TILE_W 55; CY 58, TILE_PY 58, TILE_H 54), as tests/check-box.mjs
+    taps it."""
+    return (12 + ((n - 1) % 4) * 59 + 27, 58 + ((n - 1) // 4) * 58 + 27)
+
+
+def boxtest():
+    # Each move is one that tests/check-box.mjs proves: SHIFT + DATA pressed is the kit key (the MUSIC kit, the one
+    # the song's pages work on, so that the sound keeps its name from page to page); DATA turned selects a sound and
+    # DATA pressed plays it on a sound page; K5 once is SEQ, where a tap on a tile switches that step of the selected
+    # sound; K4 twice is MIX, where encoder 1 pressed is the selected sound's mute, as DATA pressed is.
+    v = Take("boxtest", "with a VIBE Box's controls", box=True)
+    v.say("NO PADS, NO KEYS", "A sound page. DATA turned selects a sound, DATA pressed plays it.")
+    v.wait(0.3)  # (not shown: the kit key, and the time its name is on the display)
+    v.events += [(v.t, [3, BUTTON["SHIFT"], 1]), (v.t + 0.06, [3, PUSH["DATA"], 1])]
+    v.events += [(v.t + 0.06 + PRESS, [3, PUSH["DATA"], 0]), (v.t + 0.2, [3, BUTTON["SHIFT"], 0])]
+    v.wait(2.7)
+    v.begin()
+    v.wait(1.0)
+    for _ in range(2):
+        v.turn("DATA", 1, "DATA  turned", 0.3, after=0.25)
+        v.push("DATA", "DATA  pressed", gap=0.85)
+    v.say("NO PADS, NO KEYS", "K5: the sequencer. A tap on a tile does what a pad did: it turns that step on or off.")
+    v.btn("K5", "K5  SEQ", gap=0.8)
+    v.tap(*box_tile(6), label="TAP  step 6", gap=1.15)
+    v.say("NO PADS, NO KEYS", "K4: the effects. K4 again: the mixer.")
+    v.btn("K4", "K4  FX", gap=0.5)
+    v.btn("K4", "K4  again: MIX", gap=0.9)
+    v.say("NO PADS, NO KEYS", "Encoder 1 pressed, or DATA pressed, mutes the selected sound.")
+    v.push("1", "ENCODER 1  pressed: mute", gap=1.6)
+    v.t = round(v.t, 3)  # (the sum of the waits is a hair off a whole frame, and that would cost the last one)
+    return v
+
+
+# ---- the take without pads: 38 seconds with a VIBE Box's controls only ---------------------------------------------
+# where LOOP / SONG is in the top line of the song's pages (sfx-forge/fw_events.h: the pill; tests/check-box.mjs taps
+# it there)
+BOX_PILL = (343, 17)
+
+
+def box():
+    # Every move is proven by tests/check-box.mjs or was read in the firmware's source (fw_softkeys.h, fw_pages.h,
+    # fw_sequencer.h, fw_events.h), and what the captions say was read from frames of this take.
+    # The firmware starts on the first sound page, in the SFX kit, with sound 1 selected.
+    # The line top right says where it ran: the SDK's wasmtest, which plays a firmware without a browser and without
+    # a device.
+    v = Take(
+        "sfx-forge-box",
+        "played with only the controls a VIBE Box has",
+        box=True,
+        label="SFX FORGE 1.8.0 in the SDK's offline player (wasmtest)  ·  with only a VIBE Box's controls",
+    )
+
+    def at(t):
+        """The take goes on at this second: the moves on the music keep to its bars."""
+        assert t >= v.t - 1e-6, (t, v.t)
+        v.t = t
+
+    # DATA pressed plays the selected sound (it sounds as DATA comes up); DATA turned one click is the next sound.
+    # Five of them, one every 1.2 seconds. The first page stands for a second before anything is pressed.
+    v.say("SOUND EFFECTS", "At the start: the sound effects. Turn DATA to a sound, press DATA, and it plays.")
+    v.wait(0.9)
+    v.push("DATA", "DATA  pressed", gap=0.75)
+    for n in range(4):
+        if n == 2:
+            v.say(
+                "SOUND EFFECTS",
+                "Sixteen sound effects, all synthesized, with only the controls a VIBE Box has: no pads, no keys.",
+            )
+        v.turn("DATA", 1, "DATA  turned", 0.25, after=0.2)
+        v.push("DATA", "DATA  pressed", gap=0.75)
+
+    # One click back is sound 4 (it is the cowbell's number in the other kit: see below). F2 changes the sound and
+    # plays it itself, and so does F3 (soft_sound in sfx-forge/fw_softkeys.h). F3 changes the sound with the one kept
+    # before the last F2: after two F2 that is the first variation. The display writes UNDO where the name is for
+    # 2.25 s (say, fw_edit.h): DATA pressed plays the sound once more in that time, and K5 comes after it.
+    v.turn("DATA", -1, "DATA  turned back", 0.25, after=0.2)
+    v.push("DATA", "DATA  pressed", gap=1.2)
+    v.say("MUTATE", "F2 MUTATE: a new variation of the sound, and it plays. F3 UNDO: back to the one before.")
+    v.btn("F2", "F2  MUTATE", gap=1.0)
+    v.btn("F2", "F2  MUTATE", gap=1.0)
+    v.btn("F3", "F3  UNDO", gap=1.0)
+    v.push("DATA", "DATA  pressed: it plays again", gap=1.3)
+
+    # K5 is SEQ, in the MUSIC kit: the selected sound keeps its number, and 4 there is COWBELL, which has no step in
+    # the factory's pattern A: the caption names the kit, because the sound's name changes on the display. The page
+    # stands for 1.3 s before PLAY. PLAY loops the pattern, two seconds a bar, an eighth of a second a step. The first
+    # bar is the pattern as it comes. A tap on a tile is that step, and it only sounds when the bar gets there
+    # (step_toggle, fw_sequencer.h): each one is made 0.3 s before its place in the second bar. Steps 3 and 7 are
+    # tapped; encoder 1 moves the frame from 7 to 11 and DATA pressed sets it. The third bar has all three.
+    v.say("THE SEQUENCER", "K5: the sequencer. PLAY loops the pattern. A tap adds a step.")
+    v.btn("K5", "K5  SEQ", gap=0.7)
+    bar = v.t
+    v.btn("PLAY", "PLAY", gap=0.5)
+    for n in (3, 7):
+        at(bar + 2.0 + (n - 1) * STEP - 0.3 - TAP_LEAD)
+        v.tap(*box_tile(n), label="TAP  step %d" % n, gap=0.2)
+    v.say("THE SEQUENCER", "Encoder 1 moves the frame. DATA pressed sets the framed step.")
+    v.turn("1", 4, "ENCODER 1  turned: the frame moves", 0.25, after=0.1)
+    v.push("DATA", "DATA  pressed: step 11", gap=0.6)
+
+    # B pressed is the next pattern (arrow, fw_events.h; pattern_step, fw_sequencer.h): the display shows it at once,
+    # and it plays from the bar line, 0.3 s after this press. It plays two bars. Pattern B has no cowbell: DATA
+    # turned two clicks back is SNARE, and the grid shows the snare's steps. (SNARE stays selected: it is the sound
+    # that is muted at the end.)
+    at(bar + 6.0 - 0.3)
+    v.say("THE SEQUENCER", "B pressed: the next pattern plays from the next bar. DATA turned: the snare's steps.")
+    v.push("B", "B  pressed: pattern B", gap=0.6)
+    at(bar + 7.0)
+    v.turn("DATA", -2, "DATA  turned: SNARE", 0.3, after=0.3)
+
+    # A tap on LOOP in the top line makes it SONG while it plays (K5 would only choose SONG with nothing running):
+    # the arrangement goes on from the bar line, a quarter of a second after the touch. K5 again is the SONG page.
+    at(bar + 10.0 - 0.25 - TAP_LEAD)
+    v.say("ADAPTIVE MUSIC", "A tap on LOOP: the song plays. K5 again: the SONG page.")
+    v.tap(*BOX_PILL, label="TAP  on LOOP", gap=0.75, r=46)
+    v.btn("K5", "K5  again: SONG", gap=0.8)
+
+    # Encoder 3 on SONG is INTENSITY, 2 per cent a click (encoder, fw_pages.h): at 10 per cent only the sounds of the
+    # lowest layer play. It stays there for 1.8 seconds. (The display writes the knob in the hand large for 1.3 s;
+    # K4 comes after that.)
+    at(bar + 12.6)
+    v.say(
+        "ADAPTIVE MUSIC",
+        "Encoder 3 is INTENSITY, one knob for a game's tension: the band thins out and comes back.",
+    )
+    v.turn("3", -45, "ENCODER 3  INTENSITY, down", 1.2, after=1.8)
+    v.turn("3", 45, "ENCODER 3  INTENSITY, up again", 1.2, after=1.35)
+
+    # K4 is FX, which stands for 1.2 s, and K4 again MIX: one chapter and one caption for both. Encoder 1 pressed is the selected sound's mute, on and off, as DATA pressed is
+    # (push_job and data_job, fw_events.h). The snare is most of what the song has between 2 and 8 kHz here, so
+    # its mute is heard on small speakers too. The mute comes 0.05 s before a hit of the snare and takes three
+    # hits away; the snare is back 0.05 s before its fourth.
+    v.say(
+        "THE EFFECTS AND THE MIXER",
+        "K4: the effects. K4 again: the mixer. Encoder 1 pressed, or DATA pressed, mutes the selected sound.",
+    )
+    v.btn("K4", "K4  FX", gap=1.2)
+    v.btn("K4", "K4  again: MIX", gap=0.6)
+    at(bar + 20.45)
+    v.push("1", "ENCODER 1  pressed: SNARE is muted", gap=1.35)
+    v.push("1", "ENCODER 1  pressed: it is heard again", gap=2.05)
+    v.t = round(v.t, 3)  # (as in boxtest: the sum of the waits is a hair off a whole frame)
+    v.hold()  # what is pressed NOW can be read: bright for 1.2 s, where the next press leaves that long
+    return v
+
+
 if __name__ == "__main__":
     which = sys.argv[1:] or ["tour", "song"]
     if "tour" in which:
         render(tour())
     if "song" in which:
         render(song())
+    if "boxtest" in which:  # (only when it is asked for by name; it is not one of the published videos)
+        render(boxtest(), tail=1.0, to=os.path.join(ROOT, "out", "video"))
+    if "box" in which:  # (by name only, as boxtest; out/ and not videos/ until it has been watched)
+        # (the song's FM sounds rest a little off the middle: what is under 20 Hz is not heard, takes room under
+        # full scale and would click at a cut, so it is left out of the video. audio.wav stays as the firmware
+        # made it.)
+        render(box(), tail=1.0, to=os.path.join(ROOT, "out", "video"), sound="highpass=f=20")

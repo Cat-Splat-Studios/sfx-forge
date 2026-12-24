@@ -13,7 +13,7 @@ SFX FORGE produced, on the device or in Unity. There is no voice-over; the capti
 | [`sfx-forge-unity-showcase.mp4`](sfx-forge-unity-showcase.mp4) | 1:56 | The showcase game, *Brio: First Harmonic*, played from start to goal, with a panel naming what SFX FORGE is doing at each moment | `docs/video/make_unity_videos.py showcase` | the takes the game records of itself in Unity, in `out/unity-video/` |
 | [`sfx-forge-unity-how-it-works.mp4`](sfx-forge-unity-how-it-works.mp4) | 4:07 | How it works in Unity: the three ways to play a sound and the adaptive music, one at a time. A page of the showcase's code, then the game doing it | `docs/video/make_unity_videos.py how` | the same takes, and excerpts of the showcase's code |
 | [`sfx-forge-unity-link.mp4`](sfx-forge-unity-link.mp4) | 0:31 | The link: SFX FORGE in the emulator beside the game in Unity. SEND is pressed on the device and the song arrives in the running game; a sound is mutated, EXPORT is pressed, and the game plays the patch | `docs/video/make_link_video.py` | one recorded session: the emulator's pictures in `out/link/emulator/` and the game's in `out/unity-video/link-session/` |
-| [`sfx-forge-in-60s.mp4`](sfx-forge-in-60s.mp4) | 1:10 | SFX FORGE in about a minute, for its card on The Firmware Hub: sound effects and MUTATE, a bass line set on the sequencer, INTENSITY bringing the band in, then the link: SEND and the song arrives in the running game, MUTATE and EXPORT and the game plays the patch | `docs/video/make_hub_video.py` | pieces of the tour and of the link video, between two caption cards; nothing is recorded again |
+| [`sfx-forge-in-60s.mp4`](sfx-forge-in-60s.mp4) | 1:00 | SFX FORGE in about a minute, for its card on The Firmware Hub. The first 38 seconds are firmware 1.8.0 played with only the controls a VIBE Box has, no pads or keys: sound effects, MUTATE and UNDO, steps set on the sequencer, the song and INTENSITY, the effects, a mute on the mixer. Then the link, with the full VIBE FM: SEND, and the song arrives in the running game. Then an end card | `docs/video/make_videos.py box`, then `docs/video/make_hub_video.py box` | a script of presses, turns and taps played to the built firmware, and a piece of the link video |
 
 The device in the two device videos and in the link video is drawn by the VIBE FM SDK's emulator
 (github.com/Vibe-FM-SDK/vibe-fm-sdk, Apache-2.0).
@@ -22,8 +22,11 @@ The two device videos, the two Unity videos and the short one end with the words
 under the GNU General Public License, version 3 or any later version ([LICENSE](../LICENSE),
 [ADDITIONAL-PERMISSIONS.md](../ADDITIONAL-PERMISSIONS.md)). The link video has no such caption.
 
-The short video shows the device as the emulator draws it, with pads and keys, and it names no firmware version:
-the link in it was recorded with firmware 1.7.0, and the tour is of 24 or 25 Nov 2026. Two captions of the pieces are drawn again in it, so that each can be read.
+In the short video's first part there is no picture of a device: the firmware's display is shown beside a drawing of
+a VIBE Box's controls, and each control lights up when the script turns, presses or taps it. The firmware runs in the
+SDK's offline player (`tools/wasmtest.mjs`), not on a VIBE Box, and nobody has played those controls by hand. Its
+second part is a piece of the link video: the full VIBE FM with pads, recorded with firmware 1.7.0, and its captions
+say so.
 
 ## Making them again
 
@@ -35,7 +38,8 @@ sh build.sh                                         # the two device videos play
 python docs/video/make_videos.py                    # both device videos; or one: make_videos.py tour, make_videos.py song
 python docs/video/make_unity_videos.py              # both Unity videos; or one: make_unity_videos.py showcase, make_unity_videos.py how
 python docs/video/make_link_video.py                # the link video
-python docs/video/make_hub_video.py                 # the short video for the hub card, cut from the tour and the link video
+python docs/video/make_videos.py box                # the take without pads, to out/video/; then:
+python docs/video/make_hub_video.py box             # the short video for the hub card, from that take and the link video
 ```
 
 They need ffmpeg and Pillow; the device videos also Node, the Unity and link videos also numpy.
