@@ -1032,7 +1032,8 @@ MIDI ports. Without the hardware you need a virtual MIDI cable with two ports, o
 > to its click. Firmware 1.7.1 was not run there either, and nobody has tried its mixer with a mixer controller
 > or in a DAW. Firmware 1.7.2 was not run on hardware; in the VIBE FM plugin (0.9.1) in REAPER 7.41 it was run once, on 22 Dec 2026, and Volume, a pan and the selected sound were set from the DAW there. A tool that sends hard MIDI to the plugin exists (`tests/midi-torture` in the source
 > repository) and has not yet sent a byte. Firmware 1.8.0 was not run on hardware (nobody has held a VIBE FM or a
-> VIBE Box with it), and nobody has yet run it in the Playground, on the SDK's emulator page or in the plugin. No firmware
+> VIBE Box with it). By 24 Dec 2026 its maker ran it in the Playground, in the VIBE FM plugin and on the SDK's
+> emulator page, with pads and keys only: its ways without pads were not tried by hand there. No firmware
 > older than 1.6.0 was run against this package: what is said below about an older firmware is reasoned from its
 > code.
 >

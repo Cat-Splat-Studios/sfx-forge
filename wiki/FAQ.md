@@ -19,8 +19,10 @@ has in fact not been run on the hardware yet: [What Is Tested](What-Is-Tested).
 
 ### Does it work on a VIBE Box?
 
-Yes, by design, from firmware 1.8.0 (22 Dec 2026). Nobody has tried it on one. A VIBE Box has no pads, no keys, no
-ENTER and no LEFT / MENU / RIGHT, so every job that needed one of them has a second way. How, in three lines:
+Yes, by design, from firmware 1.8.0 (22 Dec 2026). Nobody has tried it on one. Its maker ran 1.8.0 in the
+Playground, the plugin and the SDK's emulator page with pads and keys only: the ways below are proven by a script,
+not by hand. A VIBE Box has no pads, no keys, no ENTER and no LEFT / MENU / RIGHT, so every job that needed one of
+them has a second way. How, in three lines:
 
 - **DATA pressed** is the pad under the cursor: the selected sound plays. On SEQ it is the framed step, on AUTO a
   point, on MIX the mute, on SONG it adds the pattern shown as a bar.
@@ -190,10 +192,11 @@ Version 1.0. The firmware in this repository is 1.8.0 (22 Dec 2026); the last on
 1.8.0 is 1.7.2 with a second way to every job that needed a pad, a key, ENTER, LEFT, MENU or RIGHT, for a VIBE Box:
 nothing a pad or a key did changed, and no format. The firmware passes its scripted tests (1.8.0, 22 Dec 2026); the
 Unity suites and the link tests were last run with 1.7.0. It has not been run on the hardware, neither a VIBE FM nor
-a VIBE Box. No person has run 1.8.0 in the Playground, the emulator page or the plugin yet. 1.7.2 was run there: its
-maker played it in the Playground many times, and in the VIBE FM plugin it was run once, in REAPER, on 22 Dec 2026:
-it loaded, played, followed the tempo and came back after a save. Nobody has listened to the newest features. The
-whole list is on [What Is Tested](What-Is-Tested).
+a VIBE Box. By 24 Dec 2026 its maker ran 1.8.0 in the Playground, in the VIBE FM plugin and on the SDK's emulator
+page: it ran and played there with pads and keys, as 1.7.2 does. The ways without pads were not tried by hand in any
+of them; a script proves them. 1.7.2 was run there before: its maker played it in the Playground many times, and in
+the VIBE FM plugin it was run once, in REAPER, on 22 Dec 2026: it loaded, played, followed the tempo and came back
+after a save. Nobody has listened to the newest features. The whole list is on [What Is Tested](What-Is-Tested).
 
 ### Do the device and the package have to be the same version?
 

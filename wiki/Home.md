@@ -84,9 +84,10 @@ Five videos, made by scripts from the firmware and the game themselves: [Videos]
 ## Status
 
 The firmware is 1.8.0 (22 Dec 2026): everything is within reach without pads and keys, for a VIBE Box. Tested by
-scripts and against the SDK's emulator. Not yet run on the hardware, neither a VIBE FM nor a VIBE Box. Firmware
-1.7.2 was played in the Playground and ran once in the VIBE FM plugin; no person has run 1.8.0 in either yet. The
-Unity package runs on Windows x64 only. [What Is Tested](What-Is-Tested) says exactly how far.
+scripts and against the SDK's emulator. Not yet run on the hardware, neither a VIBE FM nor a VIBE Box. Its maker ran
+1.8.0 in the Playground, in the VIBE FM plugin and on the SDK's emulator page, with pads and keys (by 24 Dec 2026).
+The ways without pads are proven by a script only, not by hand. The Unity package runs on Windows x64 only.
+[What Is Tested](What-Is-Tested) says exactly how far.
 
 ## Licence
 

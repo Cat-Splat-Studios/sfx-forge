@@ -1,5 +1,5 @@
 {
-  "what": "Design a game's sound effects and adaptive music on VIBE FM, then send them over MIDI: a running Unity game plays them with the same synth engine. Five engines, 16 sounds a kit, a pattern sequencer, a 960x540 stage, 71 parameters and song position for a DAW. All synthesised.",
+  "what": "Design a game's sound effects and adaptive music on VIBE FM, then send them over MIDI: a running Unity game plays them with the same synth engine. Five engines, 16 sounds a kit, a pattern sequencer. From 1.8.0 every job has a way without pads or keys, for a VIBE Box. All synthesised.",
   "author": "Cat Splat Studios",
   "kinds": ["other"],
   "cheat": "https://github.com/Cat-Splat-Studios/sfx-forge/wiki/Device-Cheat-Sheet",

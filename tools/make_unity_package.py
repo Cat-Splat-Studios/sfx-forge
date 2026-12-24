@@ -891,8 +891,9 @@ def make_firmware(target):
         "not run again after that, nor with 1.7.1, 1.7.2 or 1.8.0. The session of the link video\n"
         "was recorded with the 1.7.0 build of 23 Nov 2026, before the beat was added; with four quarters the display\n"
         "is the same, and it was not recorded again.\n"
-        "This build (1.8.0) was not run in the plugin, in the Playground or on hardware: nobody has held a VIBE FM\n"
-        "or a VIBE Box with it. Nobody has played the PERFORM page by hand, nobody has\n"
+        "This build (1.8.0) was not run on hardware: nobody has held a VIBE FM\n"
+        "or a VIBE Box with it. By 24 Dec 2026 its maker ran it in the Playground, in the VIBE FM plugin and on the\n"
+        "SDK's emulator page, with pads and keys only. Nobody has played the PERFORM page by hand, nobody has\n"
         "set a time signature by hand, and nobody has listened to what came with 1.7.0. Nobody has tried the mixer\n"
         "of 1.7.1 with a mixer controller or in the Playground; in the VIBE FM plugin in REAPER, with firmware 1.7.2,\n"
         "the parameters were listed and Volume, a pan and the selected sound set once (22 Dec 2026), no fader\n"
@@ -917,9 +918,10 @@ def make_firmware(target):
         "parameters and nothing in the sound, and only the identity's version says 1.8.0. It was tested by a script\n"
         "in the source repository that plays the built `.wasm` in a host of its own with only the controls a Box\n"
         "has, and beside it does the same with pads: both must give the same song. No VIBE Box was there, and how a\n"
-        "host hands over an encoder's push or a tap is read from the VIBE FM SDK's documents, not seen. Nobody has\n"
-        "yet run 1.8.0 in the Playground, on the SDK's emulator page or in the plugin; the script does not read\n"
-        "the display's texts.\n\n"
+        "host hands over an encoder's push or a tap is read from the VIBE FM SDK's documents, not seen. By 24 Dec\n"
+        "2026 its maker ran 1.8.0 in the Playground, in the VIBE FM plugin and on the SDK's emulator page: it ran\n"
+        "and played there with pads and keys, as 1.7.2 does, and none of the new ways was tried by hand there. The\n"
+        "script does not read the display's texts.\n\n"
         "New in 1.7.2: hardening, and no new feature. A host that hands over a value that is no number or without\n"
         "end no longer breaks the device: a tempo or a song position like that is not followed (as an infinity it\n"
         "crashed the audio while the song played), a host parameter like that reads as its start value (as NaN it\n"
@@ -1463,11 +1465,12 @@ Not tested:
   tests and the videos were made with 1.7.0 and not again, not with 1.7.1 or 1.7.2 either. 1.7.1, 1.7.2 and 1.8.0
   change no message and no format, and that is read from the code, from the firmware's own checks and from the
   checks with plain .NET, not from a run with Unity.
-- **Firmware 1.8.0 on a VIBE Box, on a VIBE FM, or in a host a person plays.** 1.8.0 gives every job a way without
-  pads and keys. A check in the source repository plays it in a host of its own with only the controls a Box has.
-  Nobody has held a Box or a VIBE FM with it, and nobody has yet run it in the Playground, on the SDK's emulator
-  page or in the plugin. How a host hands over an encoder's push or a tap on the display is read from the VIBE FM
-  SDK's documents, not seen.
+- **Firmware 1.8.0 on a VIBE Box or a VIBE FM, and its ways without pads by hand.** 1.8.0 gives every job a way
+  without pads and keys. A check in the source repository plays it in a host of its own with only the controls a
+  Box has. Nobody has held a Box or a VIBE FM with it. By 24 Dec 2026 its maker ran it in the Playground, in the
+  VIBE FM plugin and on the SDK's emulator page, with pads and keys only: the ways without pads were not tried by
+  hand there. How a host hands over an encoder's push or a tap on the display is read from the VIBE FM SDK's
+  documents, not seen.
 - **Firmware 1.7.2 in a real host.** Its hardening was found and tested by stress tests in the source repository,
   in hosts of their own. A tool that sends heavy and hostile MIDI to the real plugin was written and built, and
   nothing was ever sent with it. Firmware 1.7.2 was played in the Playground by
@@ -1723,7 +1726,8 @@ version are new; namespaces, assembly names and asset GUIDs are unchanged.
   corrected (songs of sixteenths only), and the session of the link video
   was recorded with the 1.7.0 build of 23 Nov 2026, before the beat was added. The PERFORM page and the beat
   were tested by scripts only: nobody has played them by hand or listened to the click, and no build was run on
-  hardware; in the plugin only 1.7.2 was, once (22 Dec 2026), and PERFORM and the beat were not tried there.
+  hardware; in the plugin 1.7.2 was run once (22 Dec 2026), and PERFORM and the beat were not tried then; 1.8.0
+  was run there by 24 Dec 2026, with pads and keys.
 - The mixer that firmware 1.7.1 reports to its host was tested by a script that works the SDK's own host functions
   for parameters. Nobody has tried it with a mixer controller or in the Playground; in the VIBE FM plugin in REAPER,
   with firmware 1.7.2, the parameters were listed and Volume, a pan and the selected sound set once (22 Dec 2026),

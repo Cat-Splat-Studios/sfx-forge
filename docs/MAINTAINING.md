@@ -1150,8 +1150,9 @@ Then:
 9. Say what was run with the new version and what was not. A test made with the version before (the link tests,
    the Unity runs) keeps its version in the documents until it is run again. 1.7.1 is the example: its build,
    its 25 lines and `tests/dotnet` were run, and the link tests, the Unity runs and the videos still say 1.7.0.
-   The same holds for 1.7.2, with its 26 lines, and for 1.8.0, with its 27: what a person did in the Playground
-   and in the plugin was done with 1.7.2 and says 1.7.2.
+   The same holds for 1.7.2, with its 26 lines, and for 1.8.0, with its 27: the record of the plugin in REAPER
+   was made with 1.7.2 and says 1.7.2. That its maker ran 1.8.0 in the Playground, in the plugin and on the SDK's
+   emulator page, with pads and keys, is said with 1.8.0 and "by 24 Dec 2026".
 10. A version that is released (a GitHub release, as `v1.7.0` on 25 Nov 2026) is closed: the next change to the
     code gets the next number, as the mixer got 1.7.1, the hardening 1.7.2 and the ways without pads 1.8.0.
 
@@ -1293,19 +1294,21 @@ In C# and the scripts:
 
 - **The hardware.** Nobody has held a VIBE FM or a VIBE Box with this firmware. The checks run in the SDK's
   `wasmtest`, on `tests/host.mjs` and on the stress tests' own hosts.
-- **1.8.0 in any host a person plays.** Firmware 1.8.0 (22 Dec 2026) was not yet run in the Playground, on the
-  SDK's emulator page or in the plugin by a person. 1.7.2 was: its maker played it in the Playground many times,
-  and it ran once in the VIBE FM plugin 0.9.1 in REAPER 7.41 on 22 Dec 2026. Those say 1.7.2 until they are done
-  again.
+- **1.8.0 in a host a person plays, beyond pads and keys.** By 24 Dec 2026 its maker ran firmware 1.8.0 in the
+  Playground, in the VIBE FM plugin and on the SDK's emulator page. It ran and played there with pads and keys, as
+  1.7.2 does. The ways without pads were not tried by hand in any of the three: only `tests/check-box.mjs` proves
+  them. Its maker played 1.7.2 in the Playground many times, and it ran once in the VIBE FM plugin 0.9.1 in
+  REAPER 7.41 on 22 Dec 2026. Those say 1.7.2 until they are done again.
 - **The VIBE Box, and the ways without pads** (firmware 1.8.0). `tests/check-box.mjs` plays the built firmware on
   `tests/host.mjs` with only the controls a Box has. No Box was there. How a host delivers an encoder's push, a
   tap (a tap inside a knob's column arrives when the finger lifts) and the zones it keeps for itself is read from
   the SDK's documents (`HARDWARE.md`, `UI-GUIDE.md`, its README's "Touch"), not seen. The SDK's own emulator page
   has no encoder pushes at all (only DATA can be pressed there); its web player has them (a click on a knob).
-  Nobody has pressed an encoder or tapped the display by hand, and nobody has read the new rows of HOME, the
-  footers and the hints on a device; no check reads them. Known and left: a tap on a sound that a hand holds plays it again and sends a second
-  note-on (only the early release is kept back); a pad or a note from outside whose release never comes keeps its
-  bit in `pad_hands`, and taps on that sound are then not let go until it comes.
+  Nobody has pressed an encoder or tapped the display by hand, not in the three hosts 1.8.0 ran in either. Whether
+  the new rows of HOME, the footers and the hints were read there is not recorded; no check reads them. Known and
+  left: a tap on a sound that a hand holds plays it again and sends a second note-on (only the early release is
+  kept back); a pad or a note from outside whose release never comes keeps its bit in `pad_hands`, and taps on
+  that sound are then not let go until it comes.
 - **The formatters on the code of 1.8.0.** `clang-format` and Prettier were not run on it
   ([The formatters](#the-formatters)): a later run may move lines of `fw_events.h` and `tests/check-box.mjs`.
 - **The videos and the Unity tests after 1.8.0.** The videos show 1.7.x and the pads, and were not made again.
@@ -1357,6 +1360,8 @@ In C# and the scripts:
   the link video is that recording. PERFORM was not open in any of them, and the beat was a quarter. 1.7.0
   changed no message; its identity says 1.7.0. 1.7.1 (`f6469a36…`), 1.7.2 (`e0689675…`) and the build as it is
   now, 1.8.0 (`81830d95…`), were never on the link: not against the emulator, not in a Unity run, not in a video.
+  (Its maker ran 1.8.0 on the SDK's emulator page by 24 Dec 2026, with pads and keys; the link tests were not run
+  then.)
   None of them changed a SysEx message, and the identity of now says 1.8.0 (`check-identity.mjs` reads that from
   the built firmware).
 - **Two real flows inside the plugin.** `song_way.h` was run on two threads, and with 1.7.2 the whole firmware in
@@ -1383,8 +1388,10 @@ In C# and the scripts:
 - **The SDK moves.** Firmware 1.8.0 was built and checked with SDK 31 (upstream commit `bf4b58f` of 16 Dec 2026);
   1.7.2 with SDK 27 and SDK 28. The firmware's comments describe what came with SDK 28 (SHIFT + K1 – K6), and
   1.8.0 leans on three things of the SDK that no check here can see on a real host: `vibe_extras_own`, the six
-  encoders' pushes as `VB_X1` and on, and `VIBE_EV_TOUCH` with its place as `y * 512 + x`. Build with
-  `VIBE_SDK=…` against a new checkout before you replace the one in `.tools`, and compare the 27 lines.
+  encoders' pushes as `VB_X1` and on, and `VIBE_EV_TOUCH` with its place as `y * 512 + x`. Where its maker ran
+  1.8.0 by 24 Dec 2026 (the Playground, the plugin, the emulator page), only pads and keys were used: no push and
+  no tap. Build with `VIBE_SDK=…` against a new checkout before you replace the one in `.tools`, and compare the
+  27 lines.
 - **One SysEx a block.** Anything sent out of turn is lost without an error. Everything goes through `out_pump`.
 - **A full queue drops the message** (`send`, `QN` 64). A burst of more than 64 notes and edits between two blocks
   loses the rest.

@@ -72,7 +72,8 @@ convention gives them. By the SDK's documents a mixer controller joined to the h
 and in the plugin a DAW does. There is nothing to set up on the device.
 
 **Not tried.** A script sets and reads these parameters on the built firmware. Nobody has used a real mixer
-controller, the VIBE FM plugin, a DAW or the Playground with them: [What Is Tested](What-Is-Tested).
+controller or the Playground with them. From a DAW only Volume, a pan and the selected sound were set, once,
+with firmware 1.7.2 in the VIBE FM plugin: [What Is Tested](What-Is-Tested).
 
 | Parameter | Range | On the device |
 |---|---|---|

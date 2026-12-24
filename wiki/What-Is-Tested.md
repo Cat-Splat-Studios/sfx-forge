@@ -19,7 +19,7 @@ flowchart LR
   code -->|"done"| scripts
   code -->|"done, songs of sixteenths only"| emu
   code -.->|"never"| hw
-  code -->|"once, firmware 1.7.2"| plugin
+  code -->|"1.7.2 once, measured. 1.8.0 by its maker, with pads and keys"| plugin
   code -.->|"never"| surface
   code -.->|"never, for the newest features"| ears
   code -.->|"never"| other
@@ -35,7 +35,9 @@ flowchart LR
 - **Once, in the VIBE FM plugin:** 0.9.1 (VST3) in REAPER 7.41 on Windows, 22 Dec 2026. Firmware 1.7.2 loaded, played
   notes from the DAW, followed the DAW's tempo and came back with its song after a save. The sound was measured, not heard.
 - **In the Playground:** its maker played firmware 1.7.2 there many times.
-- **Not yet, with firmware 1.8.0:** no person has run it in the Playground, the emulator page or the plugin.
+- **Firmware 1.8.0, by its maker:** by 24 Dec 2026 its maker ran it in the Playground, in the VIBE FM plugin and on
+  the SDK's emulator page. It ran and played there, with pads and keys, as 1.7.2 does. The ways without pads were
+  not tried by hand in any of them: only a script proves them.
 - **Never:** the hardware (a VIBE FM or a VIBE Box), any platform but Windows x64, any Unity but 6000.3.8f1. Nobody has
   listened to the newest features (PERFORM, the beat) or played them by hand. Nobody has worked the mixer from a
   mixer controller; from a DAW only Volume, a pan and the selected sound were set, once (the plugin run above).
@@ -91,7 +93,7 @@ the real Inspector or the real windows, opened their menus, or typed into a fiel
 
 | Feature | Checked by | Not done |
 |---|---|---|
-| **everything without pads and keys, for a VIBE Box** (firmware 1.8.0) | `tests/check-box.mjs`, on `tests/host.mjs`, with no scene: it plays the built firmware with only the controls a Box has, and proves each new way. Where pads do the same job, a second device does it with pads, and the song both send must be the same byte for byte (124 `ok` lines) | no VIBE Box and no VIBE FM. No person has run 1.8.0 in any host. The check does not see the display's texts (HOME's tables, the hints) or the zones a real host keeps for itself (the soft keys' strip, a drag in a knob's column). The whole list: [Without pads: the VIBE Box](#without-pads-the-vibe-box) |
+| **everything without pads and keys, for a VIBE Box** (firmware 1.8.0) | `tests/check-box.mjs`, on `tests/host.mjs`, with no scene: it plays the built firmware with only the controls a Box has, and proves each new way. Where pads do the same job, a second device does it with pads, and the song both send must be the same byte for byte (124 `ok` lines) | no VIBE Box and no VIBE FM. Its maker ran 1.8.0 in the Playground, the plugin and the SDK's emulator page with pads and keys only (by 24 Dec 2026): no person has tried a way without pads in any host. The check does not see the display's texts (HOME's tables, the hints) or the zones a real host keeps for itself (the soft keys' strip, a drag in a knob's column). The whole list: [Without pads: the VIBE Box](#without-pads-the-vibe-box) |
 | **the mixer as the host's parameters** (firmware 1.7.1) | `tests/check-mixer.mjs`, on `tests/host.mjs`: it reads the list of 71 parameters, sets levels, pans, mutes, solos and the selected sound with the SDK's own host functions (`vibe_wasm_param_set`, `_value`, `_changed`), presses MIX's keys and reads what the host is told, and reads from the samples that the song is silent when every sound is muted from the host. It also sets values that are no number, and runs the tour with `mix_select` from the host and DATA turned: every sound is as it was after it (27 `ok` lines) | nobody has tried it with a real mixer controller or in the Playground. In the VIBE FM plugin in REAPER, with firmware 1.7.2, the 71 parameters were listed and Volume, a pan and the selected sound were set from the DAW, once, on 22 Dec 2026; no fader was automated and no mute or solo was set there. The check does not see a controller's faders and lights, or how a host lists the parameters. That a fader moved by an automation lane is not reported is read from the code |
 | **PERFORM** (firmware 1.7.0) | `tests/check-perform.mjs`: it presses the page's keys on the built firmware and reads the song and the sound (26 `ok` lines) | nobody has played the page, looked at it while it plays, or listened to it. The check does not see the display, the stage's REC button, or solo |
 | **the beat and the time signature** (firmware 1.7.0) | `tests/check-meter.mjs`: what FILL writes, where the click falls, that the song's bytes stay as they were, what SAVE stores (21 `ok` lines) | nobody has listened to the click at any beat, turned SHIFT + B by hand, or read the words (`BAR 6/8`, `BEAT 3/8: BAR 6/8`). Not tried: swing with a beat of three sixteenths, a bar that is not a whole number of beats, SHIFT + B on SONG, and that DEMO, a song from a game and UNDO leave the beat |
@@ -105,7 +107,7 @@ display. Nothing a pad or a key did changed. The song is format 6 and the patch 
 message is the same, and so are the 71 parameters and the audio. The Unity package and its native library are
 unchanged. What each control does: [Device Controls And Pages](Device-Controls-And-Pages).
 
-**What was run with 1.8.0**, all on 22 Dec 2026, on one Windows computer:
+**What scripts ran with 1.8.0**, all on 22 Dec 2026, on one Windows computer:
 
 | Run | Result |
 |---|---|
@@ -116,11 +118,16 @@ unchanged. What each control does: [Device Controls And Pages](Device-Controls-A
 | `node tests/stress-fuzz.mjs build/sfx-forge.wasm --seeds 40 --jobs 8` | `stress-fuzz PASSED` |
 | `tests/dotnet` | 205 `ok` lines, `PASSED`. It ran on the build before the last two small changes to the source, which touch nothing it reads |
 
+**What a person did with 1.8.0:** by 24 Dec 2026 its maker ran it in three hosts: the hub's Playground, the VIBE FM
+plugin and the SDK's emulator page. It ran and played there, with pads and keys, as 1.7.2 does. Only pads and keys
+were used. The day, the DAW and the plugin's version are not recorded.
+
 **What was not tried with 1.8.0:**
 
 - **No VIBE Box and no VIBE FM.** Nobody has held either with this firmware.
-- **No person has run 1.8.0** in the Playground, on the emulator page or in the plugin. What a person did there was
-  done with 1.7.2, and says 1.7.2 on this page.
+- **The ways without pads, by hand.** DATA pressed, encoders 1 and 2 pressed, A and B pressed, a tap on the display,
+  SHIFT + PLAY and SHIFT + STOP twice were not tried by hand in any host. Only `tests/check-box.mjs` proves them.
+  The plugin record on this page (REAPER, 22 Dec 2026) was made with 1.7.2, and says 1.7.2.
 - **How a host delivers what a Box has** is read from the SDK's documents (`HARDWARE.md`, `UI-GUIDE.md`, the README's
   "Touch"), not seen: the encoders' pushes, a tap (inside a knob's column it arrives when the finger lifts) and the
   zones a host keeps for itself. The SDK's own emulator page has no encoder pushes at all: only DATA can be pressed
@@ -128,8 +135,7 @@ unchanged. What each control does: [Device Controls And Pages](Device-Controls-A
 - **The Unity tests and the videos** were not run or made again. The videos show firmware 1.7.x and the pads.
 - **The link** was not run: [The link](#the-link).
 - **The formatters** (clang-format, prettier) were not run on the new code.
-- **By ear, by eye, by hand:** nobody has pressed DATA, pushed an encoder or tapped the display of a real host with
-  this firmware, or read the new lines of HOME on one.
+- **By eye:** whether the new lines of HOME were read in a host is not recorded.
 
 **What still needs pads or keys in 1.8.0:**
 
@@ -235,11 +241,13 @@ These are believed correct because someone read the code, not because a test ran
 
 - **The hardware.** No VIBE FM and no VIBE Box. The scripts ran in the SDK's `wasmtest`, on `tests/host.mjs`, on the
   stress tests' own hosts, or in the SDK's emulator. Nobody has held a VIBE with this firmware.
-- **Firmware 1.8.0 under a person's hands.** No person has run it in the Playground, on the emulator page or in the
-  plugin. Firmware 1.7.2 was played in the Playground by its maker and ran once in the plugin
-  ([The short answer](#the-short-answer)). The MIDI torture tool has sent nothing.
+- **The ways without pads, under a person's hands.** Its maker ran firmware 1.8.0 in the Playground, in the plugin
+  and on the SDK's emulator page, with pads and keys only ([The short answer](#the-short-answer)). The new ways
+  (DATA pressed, encoders 1 and 2 pressed, A and B pressed, taps on the display, SHIFT + PLAY, SHIFT + STOP twice)
+  were not tried by hand in any host. The MIDI torture tool has sent nothing.
 - **A mixer controller or a DAW.** The mixer's parameters (firmware 1.7.1) were set and read only by a script,
-  through the SDK's host functions. No control surface, no plugin, no DAW and not the Playground.
+  through the SDK's host functions. No control surface and not the Playground. From a DAW only Volume, a pan and the
+  selected sound were set, once, with 1.7.2 (the plugin run above).
 - **Listening.** The tests read numbers from rendered samples. Nobody listened to a generated sound, a variant, a
   baked file, or the click.
 - **Any Unity but 6000.3.8f1, any platform but Windows x64.** MIDI is implemented for Windows only (winmm), and

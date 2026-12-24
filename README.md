@@ -14,11 +14,11 @@ More videos: [the device, a tour](videos/sfx-forge-tour.mp4) (2:23) · [building
 In a browser, with the mouse: **<https://play.thefirmwarehub.com/?fw=sfx-forge-vibe>** (its page on the hub: <https://thefirmwarehub.com/firmware/sfx-forge/>).
 
 1. Click **Power on**. The browser allows sound only after a click.
-2. Click **MENU**. The tour plays and names what the firmware can do, a caption at a time, in about 40 seconds. Any key ends it. From firmware 1.8.0 the tour is also SHIFT + PLAY.
-3. Click the **pads**: 16 sound effects. Click **F2 MUTATE** for a variation of the one you hit. **F3 UNDO** takes it back.
-4. Click **PLAY**: the demo song. Then open **Stage**, the whole instrument on one picture for the mouse: drag INTENSITY and the band thins out or comes in, click a cell of the pattern to set a step.
+2. Click the **pads**: 16 sound effects. Click **F2 MUTATE** for a variation of the one you hit. **F3 UNDO** takes it back. Without pads (firmware 1.8.0): turn **DATA** to a sound and press it.
+3. Click **PLAY**: the demo song. Then open **Stage**, the whole instrument on one picture for the mouse: drag INTENSITY and the band thins out or comes in, click a cell of the pattern to set a step.
+4. Click **MENU**, or from firmware 1.8.0 **SHIFT + PLAY**. The tour plays and names what the firmware can do, a caption at a time, in about 40 seconds. Any key ends it.
 
-Its maker has played firmware 1.7.2 in the Playground many times; 1.8.0 not yet.
+Its maker has played firmware 1.7.2 in the Playground many times. By 24 Dec 2026 its maker ran firmware 1.8.0 there too, with pads and keys. The ways without pads were not yet tried by hand there: a script plays them ([Status](#status)).
 
 More first steps are in [the manual, "Five minutes"](docs/MANUAL.md#1-five-minutes). The link to a game needs the Unity package and two MIDI ports: [the Unity manual](docs/UNITY.md).
 
@@ -69,8 +69,8 @@ instruments in that style, not recordings of an orchestra. The wavetables are co
 Built with the VIBE FM SDK. v1.0, firmware 1.8.0 (22 Dec 2026). The last GitHub release is `v1.7.2`, firmware 1.7.2 of 25 Nov 2026.
 
 - **Tested:** the synth, the device UI and the device side of the link, in the SDK's tools. The Unity package, in Unity 6.3 with the demo project's editor and Play mode tests.
-- **The hub's Playground:** firmware 1.7.2 runs there. Its maker has played it there many times. Nobody has run 1.8.0 there yet.
-- **The plugin in a DAW:** in the VIBE FM plugin (0.9.1, VST3) in REAPER 7.41 on Windows firmware 1.7.2 was run once, on 22 Dec 2026: it loaded, played notes from the DAW, followed the DAW's tempo, and came back with its song after the project was saved and opened again. Nobody listened: the sound was measured from renders. 1.8.0 was not run in it.
+- **The hub's Playground:** firmware 1.7.2 runs there. Its maker has played it there many times. By 24 Dec 2026 its maker ran 1.8.0 there too, and on the SDK's emulator page: it ran and played, with pads and keys, as 1.7.2 does. The new ways without pads were not tried by hand there.
+- **The plugin in a DAW:** in the VIBE FM plugin (0.9.1, VST3) in REAPER 7.41 on Windows firmware 1.7.2 was run once, on 22 Dec 2026: it loaded, played notes from the DAW, followed the DAW's tempo, and came back with its song after the project was saved and opened again. Nobody listened: the sound was measured from renders. By 24 Dec 2026 its maker ran 1.8.0 in the plugin too: it ran and played, with pads and keys, as 1.7.2 does. Which DAW and which version of the plugin is not recorded. The new ways without pads were not tried by hand in it. What the trial of 22 Dec 2026 showed says 1.7.2.
 - **Not tried yet:** the hardware (neither a VIBE FM nor a VIBE Box) and a mixer controller.
 - **The link** was run against the SDK's emulator over a virtual MIDI cable, last with firmware 1.7.0 on 24 Nov 2026 (the six link tests, once, with the build before one text of the LINK page's footer was corrected; the recorded session once the day before, with the 1.7.0 build of that day, before the beat was added; PERFORM was not open in them). It was not run with 1.7.1, 1.7.2 or 1.8.0.
 
@@ -106,16 +106,18 @@ Nothing else changed: the song is format 6 and the patch format 2, every SysEx m
 parameters and the audio are the same, the Unity package and its native library are unchanged and need no update, and
 the identity says 1.8.0.
 
-It is tested by a script only. `tests/check-box.mjs` (124 lines of `ok`) plays the built firmware on `tests/host.mjs`
-with only the controls a Box has, and beside it the same jobs with pads on a second device: the songs both send must
-be the same byte for byte. `sh build.sh` passes with it (the numbers are at the end of [Unity](#unity)), and the sound and
-the MIDI of every older performance (26 files) are byte for byte what the 1.7.2 source gives with the same SDK and
-Zig. Nobody has held a VIBE Box or a VIBE FM with this firmware, and nobody has run 1.8.0 in the Playground, the
-emulator page or the plugin. How the hosts deliver the encoders' pushes, the taps (a tap inside a knob's column
-arrives when the finger lifts) and the touch zones is read from the SDK's documents (`HARDWARE.md`, `UI-GUIDE.md`,
-its README under "Touch"), not seen; the SDK's own emulator page has no encoder pushes but DATA's. The check does not
-read the display's texts. The Unity tests and the link tests were not run again, the videos were not made again
-(they show firmware 1.7.x and the pads), and clang-format and prettier were not run on the new code.
+The new ways are tested by a script only. `tests/check-box.mjs` (124 lines of `ok`) plays the built firmware on
+`tests/host.mjs` with only the controls a Box has, and beside it the same jobs with pads on a second device: the songs
+both send must be the same byte for byte. `sh build.sh` passes with it (the numbers are at the end of
+[Unity](#unity)), and the sound and the MIDI of every older performance (26 files) are byte for byte what the 1.7.2
+source gives with the same SDK and Zig. Nobody has held a VIBE Box or a VIBE FM with this firmware. By 24 Dec 2026 its
+maker ran 1.8.0 in the Playground, the emulator page and the plugin: it ran and played there, with pads and keys, as
+1.7.2 does. The new ways (DATA pressed, encoders 1 and 2 pressed, A and B pressed, the taps, SHIFT + PLAY, SHIFT +
+STOP twice) were not tried by hand in any of them. How the hosts deliver the encoders' pushes, the taps (a tap inside
+a knob's column arrives when the finger lifts) and the touch zones is read from the SDK's documents (`HARDWARE.md`,
+`UI-GUIDE.md`, its README under "Touch"), not seen; the SDK's own emulator page has no encoder pushes but DATA's. The
+check does not read the display's texts. The Unity tests and the link tests were not run again, the videos were not
+made again (they show firmware 1.7.x and the pads), and clang-format and prettier were not run on the new code.
 
 **New in firmware 1.7.2: hardening.** No new feature. Three new stress tests came with it. Two of them gave the
 firmware what no correct host sends, and this was found and fixed:
@@ -322,8 +324,8 @@ from a game or a mute on PERFORM is told to the host. Of the Box's ways the chec
 the events a host would send: not HOME's tables and the hints that name them, not the zones a real host keeps for
 itself (the soft keys' strip, a drag in a knob's column), and not a Box. It does not try ENTER alone, how long a
 tap's sound lasts, or SHIFT + encoder 1 pressed on SONG. Nobody has listened to the click, and nothing was run on
-the hardware. Firmware 1.8.0 was not played by hand anywhere and not run in the plugin (1.7.2 was: see
-[Status](#status)).
+the hardware. Firmware 1.8.0 was run by its maker in the Playground, the emulator page and the plugin, with pads and
+keys only: the ways without pads were not tried by hand in any host (see [Status](#status)).
 
 ## Playing it
 
