@@ -4,7 +4,8 @@
  * Needs:  every part before it: fw_draw_parts.h (hud, row, footer), fw_draw_sound.h (scene), fw_draw_pages.h (header,
  *         draw_seq, draw_song, ...), fw_events.h (the HOME texts), fw_link.h, fw_tour.h, fw_sequencer.h.
  * Read:   on_draw is also the firmware's clock in the control flow: every frame it sends on what waits to go out
- *         (out_pump), moves the tour on (tour_pump) and takes in what the audio did (seq_poll) - before it draws.
+ *         (out_pump), moves the tour on (tour_pump), takes in what the audio did (seq_poll) and lets a tap's sound
+ *         go (tap_poll) - before it draws.
  *         To change what a page shows, find its branch in part 5 below; the picture of each page is drawn by one
  *         function (scene, draw_seq, draw_song, draw_auto, draw_mix, draw_master, draw_link, draw_perform), the four
  *         values beside or over it by hud (a picture's corners), row (the column beside the tiles) or perform_value
@@ -25,10 +26,11 @@ static void on_draw(uint16_t *fb) {
   char buf[24];
   (void)fb;
 
-  /* 1. */
+  /* 1. (tap_poll: a sound that DATA pressed or a finger began is let go when its time has come) */
   out_pump();
   tour_pump();
   seq_poll();
+  tap_poll();
   blink++;
   vg_clear(BG);
 
@@ -282,7 +284,7 @@ static void on_draw(uint16_t *fb) {
     if (to && div > 1) {
       bar_strip(rgb, step, now, 1);
     } else {
-      footer(to ? "PADS: A POINT ON / OFF" : "TURN TARGET FIRST", to ? TEXT : ORANGE, "");
+      footer(to ? "PADS / TAP: A POINT ON / OFF" : "TURN TARGET FIRST", to ? TEXT : ORANGE, "");
     }
     vg_itoa(lanes_used(), buf);
     strcpy(buf + strlen(buf), "/24 lanes");
@@ -297,7 +299,7 @@ static void on_draw(uint16_t *fb) {
       const char *value = mix_text(page, i, &name, buf, &bar, &centre);
       row(i, name, value, bar, centre, i < 2 ? rgb : TEXT);
     }
-    footer("PADS: MUTE", TEXT, "SHIFT + pad: solo");
+    footer("PADS / TAP: MUTE", TEXT, "SHIFT: solo · DATA pressed: mute");
   } else if (page == PG_MASTER) {
     /* MASTER: a picture; its four values in the corners - the delay's two on the left, the reverb's on the right */
     static const uint8_t CORNER[4] = {0, 2, 1, 3};
@@ -340,7 +342,7 @@ static void on_draw(uint16_t *fb) {
       /* 32 or 64 steps: where the 16 shown are in the bar */
       bar_strip(rgb, step, now, 0);
     } else {
-      footer("PADS: THE 16 STEPS", TEXT, "");
+      footer("PADS / TAP: THE 16 STEPS", TEXT, "");
     }
     /* beside the patterns: REC's state (at 32 or 64 steps, where the footer's line is the strip), else the scale */
     // clang-format off
@@ -352,7 +354,7 @@ static void on_draw(uint16_t *fb) {
   } else if (perf) {
     /* PERFORM: the pattern as a grid; VOLUME and PAN of the selected sound (MIX's), INTENSITY, its LAYER, in one
        line; the patterns and what the pads are */
-    char hint[40];
+    char hint[48];
     const char *name;
     float bar;
     int centre;
@@ -361,7 +363,7 @@ static void on_draw(uint16_t *fb) {
     perform_value(1, "PAN", mix_text(PG_MIX, 1, &name, buf, &bar, &centre), rgb);
     perform_value(2, "INTENSITY", percent(heat, buf), 0xFF5A36);
     perform_value(3, "LAYER", percent(SONG.level[sel], buf), layer_on(sel) ? rgb : DIM);
-    strip_at(12, step, now, perform_hint(hint), perf_mode == PERF_SOUNDS && rec ? RED : TEXT);
+    strip_at(STRIP_X_PERFORM, step, now, perform_hint(hint), perf_mode == PERF_SOUNDS && rec ? RED : TEXT);
   } else if (song) {
     /* SONG: patterns and intensity as tiles; PATTERN, CHAIN ("A-D"), INTENSITY, the selected sound's LAYER */
     char chain[4] = "A-A";
@@ -429,8 +431,8 @@ static void on_draw(uint16_t *fb) {
     }
   }
 
-  /* 7. FOCUS: everything above with DATA + ENTER (and the mouse): the six marks of K1-K6, the encoders' values where
-     they were drawn, F1-F6 */
+  /* 7. FOCUS: everything above with DATA + ENTER or DATA pressed (and the mouse, a finger): the six marks of K1-K6,
+     the encoders' values where they were drawn, F1-F6 */
   vf_begin();
   for (int i = 0; i < TAB_COUNT; i++) {
     vf_key(VB_K1 + i, LOC_X - 3 + i * 18, 34, 18, 20);

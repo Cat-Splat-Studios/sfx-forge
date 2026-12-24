@@ -53,7 +53,7 @@ RELEASED = "2026-11-20"
 DISPLAY_NAME = "SFX Forge"
 UNITY = "6000.3"
 UNITY_TESTED = "6000.3.8f1"
-FIRMWARE_VERSION = "1.7.2"
+FIRMWARE_VERSION = "1.8.0"
 AUTHOR = {"name": "Cat Splat Studios", "url": "https://github.com/Cat-Splat-Studios"}
 # Unity names the imported folder after this (Assets/Samples/<package name>/<version>/<this>) and turns characters
 # a file name cannot hold into "_": a colon here gave the folder "Showcase_ Brio - First Harmonic". Keep it plain.
@@ -878,22 +878,48 @@ def make_firmware(target):
         + FIRMWARE_VERSION
         + ") was run without the emulator's page, in the VIBE FM SDK's command-line tools and, for\n"
         "SysEx and stored files, in a small host of the source repository's own: its checks hand the built `.wasm`\n"
-        "events and SysEx and read its sound, its MIDI and what it stores, and all 24 of them pass, as do the SDK's\n"
-        "own `vibe-check` and a short run of the new stress test (25 Nov 2026). A few of them also\n"
+        "events and SysEx and read its sound, its MIDI and what it stores, and all 25 of them pass, as do the SDK's\n"
+        "own `vibe-check` and a short run of a stress test (22 Dec 2026). A few of them also\n"
         "compare the display, to tell that it changed or that the LINK light is on: what a page shows and what a toast\n"
         "says is not read.\n\n"
         "This build was not run against Unity. The package's checks without Unity were run with it and pass\n"
-        "(25 Nov 2026). What was run against Unity is firmware 1.7.0: the six link tests of\n"
+        "(22 Dec 2026, on the build before its last two small changes, which touch nothing those checks read but\n"
+        "the version). What was run against Unity is firmware 1.7.0: the six link tests of\n"
         "the Unity manual passed in the SDK's local emulator on 24 Nov 2026, in one run,\n"
         "with songs of sixteenths only and the beat a quarter. That was the 1.7.0 build before one text of the\n"
         "display was corrected, the LINK page's footer (`CC 20-23` became `CC 20-25`), and the link tests were\n"
-        "not run again after that, nor with 1.7.1 or 1.7.2. The session of the link video\n"
+        "not run again after that, nor with 1.7.1, 1.7.2 or 1.8.0. The session of the link video\n"
         "was recorded with the 1.7.0 build of 23 Nov 2026, before the beat was added; with four quarters the display\n"
         "is the same, and it was not recorded again.\n"
-        "No build was run in the plugin or on hardware. Nobody has played the PERFORM page by hand, nobody has\n"
+        "This build (1.8.0) was not run in the plugin, in the Playground or on hardware: nobody has held a VIBE FM\n"
+        "or a VIBE Box with it. Nobody has played the PERFORM page by hand, nobody has\n"
         "set a time signature by hand, and nobody has listened to what came with 1.7.0. Nobody has tried the mixer\n"
-        "of 1.7.1 with a mixer controller, in the VIBE FM plugin, in a DAW or in the Playground. The source is not in\n"
+        "of 1.7.1 with a mixer controller or in the Playground; in the VIBE FM plugin in REAPER, with firmware 1.7.2,\n"
+        "the parameters were listed and Volume, a pan and the selected sound set once (22 Dec 2026), no fader\n"
+        "automated, no mute or solo set. The source is not in\n"
         "this package.\n\n"
+        "New in 1.8.0 (22 Dec 2026): everything is within reach on a VIBE Box, which has no pads, no keys and no\n"
+        "ENTER, LEFT, MENU or RIGHT. Nothing that a pad or a key did has changed; each job got a second way. DATA\n"
+        "pressed is the pad under the cursor: on a sound page the selected sound plays and its note goes to the\n"
+        "game, on SEQ it is the framed step (with REC lit the sound, played in), on AUTO a point, on MIX the mute,\n"
+        "on SONG the pattern shown becomes a bar, on PERFORM the selected sound's pad in SOUNDS and MUTES. A and B\n"
+        "pressed are LEFT and RIGHT, with SHIFT too. Encoder 1 pressed on SONG adds the pattern shown as a bar and\n"
+        "encoder 2 pressed takes the last bar away (with SHIFT all of them, asked twice); encoder 1 pressed on MIX\n"
+        "and PERFORM is the selected sound's mute, with SHIFT its solo. SHIFT + PLAY is the tour. SHIFT + STOP\n"
+        "while nothing runs is the factory reset, which asks; while the song runs it only stops. A tap on the\n"
+        "display: a tile on SEQ, AUTO, SONG and MIX is its pad, a row of PERFORM is that sound (in STEPS any step\n"
+        "of any sound), the eight small pattern fields choose a pattern, and the pill in the top line is the other\n"
+        "kit on the sound pages and LINK, and LOOP / SONG on SEQ to MASTER. A sound that DATA pressed or a tap\n"
+        "began is let go by itself after about 0.2 seconds. Not within reach without pads or keys: a step's note\n"
+        "by holding its pad and playing a key (it is encoder 2 on SEQ), and playing melodies, which needs notes\n"
+        "over MIDI.\n"
+        "1.8.0 changes nothing in this package's code, in the messages or in the formats, nothing in the 71\n"
+        "parameters and nothing in the sound, and only the identity's version says 1.8.0. It was tested by a script\n"
+        "in the source repository that plays the built `.wasm` in a host of its own with only the controls a Box\n"
+        "has, and beside it does the same with pads: both must give the same song. No VIBE Box was there, and how a\n"
+        "host hands over an encoder's push or a tap is read from the VIBE FM SDK's documents, not seen. Nobody has\n"
+        "yet run 1.8.0 in the Playground, on the SDK's emulator page or in the plugin; the script does not read\n"
+        "the display's texts.\n\n"
         "New in 1.7.2: hardening, and no new feature. A host that hands over a value that is no number or without\n"
         "end no longer breaks the device: a tempo or a song position like that is not followed (as an infinity it\n"
         "crashed the audio while the song played), a host parameter like that reads as its start value (as NaN it\n"
@@ -902,8 +928,9 @@ def make_firmware(target):
         "one float step over full scale on single samples of a loud mix, with a correct host too.\n"
         "1.7.2 changes nothing in this package's code, in the messages or in the formats, and only the identity's\n"
         "version says 1.7.2. It was found and tested by stress tests in the source repository that run the built\n"
-        "`.wasm` in a host of their own and the firmware's source built natively in two threads. Nobody has run it\n"
-        "in the plugin, a DAW, the Playground or on hardware. Known and not fixed: with SHIFT held, a DATA turn of\n"
+        "`.wasm` in a host of their own and the firmware's source built natively in two threads. It was since played\n"
+        "in the Playground and run once in the VIBE FM plugin in REAPER (22 Dec 2026); nobody has run it on\n"
+        "hardware. Known and not fixed: with SHIFT held, a DATA turn of\n"
         "more than about 16 million detents never returns, a loop in the VIBE FM SDK's own runtime that no real\n"
         "control reaches; and the mixing of two songs' pieces after a broken transfer that the package's changelog\n"
         "names.\n\n"
@@ -1318,23 +1345,24 @@ Tested, on one machine (Windows 11, Unity {unity_tested}), in the repository thi
   passed, in one run, with songs of sixteenths only (on 23 Nov 2026 with the 1.7.0 build of that day, which did
   not have the beat yet, and with 1.6.0 the day before that). After that run one text of the display was
   corrected in 1.7.0, the LINK page's footer (`CC 20-23` became `CC 20-25`), and the six tests were not run again.
-  **The firmware in this package is 1.7.2, and it was not run against Unity**: not in the link tests, not in the
-  recorded session, not in the sample's runs below. Neither was 1.7.1. 1.7.1 adds the mixer as parameters for the
-  host; 1.7.2 is hardening against a host that sends values that are no numbers or out of range. Neither changes a
+  **The firmware in this package is 1.8.0, and it was not run against Unity**: not in the link tests, not in the
+  recorded session, not in the sample's runs below. Neither were 1.7.1 and 1.7.2. 1.7.1 adds the mixer as
+  parameters for the host; 1.7.2 is hardening against a host that sends values that are no numbers or out of
+  range; 1.8.0 gives every job on the device a way without pads and keys, for the VIBE Box. None of them changes a
   message or a format.
   SEND and EXPORT pressed on the device arriving in a running game were seen in the recorded session of the link
   video, run once; in its pictures the device's INTENSITY follows the game's. The session was recorded with the
   1.7.0 build of 23 Nov 2026, before the beat was added; with four quarters the display is the same. It was not
   run again with a later build.
-- The firmware in this package (1.7.2): all 24 of its own checks pass, and the SDK's `vibe-check` and a short run
-  of a stress test with them (25 Nov 2026). The stress test is new in 1.7.2: a seeded fuzzer that plays the host and
+- The firmware in this package (1.8.0): all 25 of its own checks pass, and the SDK's `vibe-check` and a short run
+  of a stress test with them (22 Dec 2026). The stress test is new in 1.7.2: a seeded fuzzer that plays the host and
   hands the built `.wasm` events, parameters, a transport, SysEx and stored files, right and wrong, with values that
   are no numbers too; it looks for a crash, a hang and a sample that is no number or over full scale, not at whether
-  it sounds right. The 24 checks run the built `.wasm` in the SDK's
+  it sounds right. The 25 checks run the built `.wasm` in the SDK's
   command-line tools and in a small host of the source repository's own (for SysEx and stored files), without the
   emulator's page and without Unity, and read its sound, its MIDI, what it stores
   and the song it sends: 27 messages, the 16 sounds and then 2487 bytes of format 6 in 11 pieces. They also hand it
-  songs in both shapes of the song message, out of order, doubled and one straight after another. One of the 24
+  songs in both shapes of the song message, out of order, doubled and one straight after another. One of the 25
   presses the keys of PERFORM, the page that is new in 1.7.0; it does not look at the display. Another is about
   the beat, which is new in 1.7.0 too: what FILL writes with each beat, where the click falls, that the song's
   bytes stay as they were, and what the device stores. It does not read the display's words. A third is about
@@ -1342,13 +1370,16 @@ Tested, on one machine (Windows 11, Unity {unity_tested}), in the repository thi
   selected sound set from the host and changed on the device, and that every sound muted or every fader down from
   the host is silent in the measured output; that a value that is no number is not taken; and that the device's
   tour, with the selected sound set from the host and DATA turned while it runs, leaves every sound as it was. It
-  works the SDK's own host functions for parameters in that small host, not a real host.
+  works the SDK's own host functions for parameters in that small host, not a real host. A fourth is new in 1.8.0:
+  it plays the firmware with only the controls a VIBE Box has (no pads, no keys, no ENTER, LEFT, MENU or RIGHT) and
+  does each job beside it with pads, and both must give the same song. No Box was there, and it does not read the
+  display's texts.
 - The finer grid and song format 6 on the Unity side, without Unity and without a device (the checks of the
   engine-independent code, below): a format-5 song renders bit for bit as it did before; the songs of formats 1 to
   5, converted to format 6, play the same samples; a pattern made finer and coarser again; where the player is in a
   64-step pattern; both shapes of the song message through the package's receiver; `SfxPackedSong.IsPlayable`
   against the native player on 28 000 damaged songs; and what `SfxLink.Refusal` says to a device that said 1.6 or
-  1.7, one that said 1.5 and one that said nothing. In the editor UI's project, 8 of the tests below are about a
+  1.8, one that said 1.5 and one that said nothing. In the editor UI's project, 8 of the tests below are about a
   song with patterns of 32 and 64 steps.
 - The code in the manual was compiled against the package, except what firmware 1.6.0 added to it: the two
   snippets of "A finer grid" and the changed lines of "A song without MIDI" were not compiled.
@@ -1359,7 +1390,7 @@ Tested, on one machine (Windows 11, Unity {unity_tested}), in the repository thi
   arithmetic in 32-bit floats. They also render the pictures of the editor UI on this page and
   in the manual; those are not photographs of the editor.
 - The engine-independent code, with plain .NET and without Unity: 205 checks, all passing with the native library
-  that is in this package (last run on 25 Nov 2026, with the identity of firmware 1.7.2). Among them the loop switch of the music player's engine (`loopPattern`): on, the
+  that is in this package (last run on 22 Dec 2026, with the identity of firmware 1.8.0, on the firmware's build before its last two small changes). Among them the loop switch of the music player's engine (`loopPattern`): on, the
   pattern stays; a cue changes it on the bar line and that one stays; off, the arrangement goes on.
 - The tools for designing sounds. Without Unity: every kind of generated sound over 300 seeds is a valid patch
   inside its ranges, and 100 of each bake audible and unclipped; variants, locks and the shuffle; levels, the LEVEL
@@ -1428,17 +1459,25 @@ Not tested:
   crossed has 16 steps and every bar 16 sixteenths: a song with a pattern at 1/32 or 1/64 has
   not travelled through a MIDI port, only through the firmware's checks and the package's checks, which each read
   the other's bytes. Not in the plugin, not on hardware.
-- **Firmware 1.7.2, the one in this package, against Unity.** The link tests, the sample's runs, the editor UI's
-  tests and the videos were made with 1.7.0 and not again, not with 1.7.1 either. 1.7.1 and 1.7.2 change no message
-  and no format, and that is read from the code, from the firmware's own checks and from the checks with plain .NET,
-  not from a run with Unity.
+- **Firmware 1.8.0, the one in this package, against Unity.** The link tests, the sample's runs, the editor UI's
+  tests and the videos were made with 1.7.0 and not again, not with 1.7.1 or 1.7.2 either. 1.7.1, 1.7.2 and 1.8.0
+  change no message and no format, and that is read from the code, from the firmware's own checks and from the
+  checks with plain .NET, not from a run with Unity.
+- **Firmware 1.8.0 on a VIBE Box, on a VIBE FM, or in a host a person plays.** 1.8.0 gives every job a way without
+  pads and keys. A check in the source repository plays it in a host of its own with only the controls a Box has.
+  Nobody has held a Box or a VIBE FM with it, and nobody has yet run it in the Playground, on the SDK's emulator
+  page or in the plugin. How a host hands over an encoder's push or a tap on the display is read from the VIBE FM
+  SDK's documents, not seen.
 - **Firmware 1.7.2 in a real host.** Its hardening was found and tested by stress tests in the source repository,
   in hosts of their own. A tool that sends heavy and hostile MIDI to the real plugin was written and built, and
-  nothing was ever sent with it. Nobody has run 1.7.2 in the VIBE FM plugin, a DAW, the Playground or on hardware.
+  nothing was ever sent with it. Firmware 1.7.2 was played in the Playground by
+  its maker many times and run once in the VIBE FM plugin 0.9.1 in REAPER 7.41 (22 Dec 2026); the hardening itself
+  was not tried there, and nobody has run 1.7.2 on hardware.
 - **The mixer of firmware 1.7.1 in a host.** The device reports the levels, pans, mutes and solos of its 16 sounds
   and the selected sound to the host as parameters. A check in the source repository works the SDK's own host
-  functions for parameters in a host of its own. Nobody has tried it with a mixer controller, in the VIBE FM
-  plugin, in a DAW or in the Playground. The package has no part in it: the parameters are for the device's host,
+  functions for parameters in a host of its own. Nobody has tried it with a mixer controller or in the
+  Playground; in the VIBE FM plugin in REAPER, with firmware 1.7.2, the parameters were listed and Volume, a pan and
+  the selected sound set once (22 Dec 2026), no fader automated, no mute or solo set. The package has no part in it: the parameters are for the device's host,
   not for the link.
 - **The PERFORM page of firmware 1.7.0, by hand.** A check in the source repository presses its keys in a host of
   its own and reads what the firmware then holds, plays and sends; it does not look at the display. Nobody has
@@ -1486,7 +1525,7 @@ Not tested:
   warning (`SfxNative.Available` is false); that was not tried.
 - **MIDI on Windows only** (winmm), and only needed for the link. Playing sounds and songs needs no device.
 - **Unity {unity}**: developed and tested with {unity_tested}, nothing older.
-- **Firmware 1.6.0 or 1.7.0 to 1.7.2 for songs.** A song of this version is in format 6. A firmware up to 1.5.0 does not
+- **Firmware 1.6.0 to 1.8.0 for songs.** A song of this version is in format 6. A firmware up to 1.5.0 does not
   take it; the package says so before it sends. A package from before firmware 1.6.0 does not read it.
 - Live players are not spatialized (for 3D, bake a clip); one patch per `SfxPlayer`; a song is made on the device and
   only played and shaped in Unity: a pattern's grid too is chosen on the device. The device's beat (firmware 1.7.0) is not in the song: the package does not read or show it. A variation set must be baked to play where the native library is not, and
@@ -1652,6 +1691,10 @@ permissions under its section 7 (the Unity engine; the hosts of VIBE FM firmware
   Firmware 1.7.2 is hardening: a host's value that is no number or out of range (a parameter, a tempo, a song
   position, a velocity, a turn) no longer crashes the device or spoils its sound, and the output is always within
   -1..+1. Nothing in the package's code or formats changes with it, and no message of the link changed.
+  Firmware 1.8.0 gives every job on the device a way without pads, keys, ENTER, LEFT, MENU and RIGHT, for the VIBE
+  Box, which has none of them: DATA and the encoders pressed, SHIFT + PLAY, SHIFT + STOP and taps on the display.
+  Nothing that a pad or a key did changed. Nothing in the package's code or formats changes with it, and no
+  message of the link changed.
 - The native library's import settings name the editor and Windows x64 only.
 
 The code is the package that was `{old_id}` 0.1.0 inside the source repository. The id, the display name and the
@@ -1680,10 +1723,11 @@ version are new; namespaces, assembly names and asset GUIDs are unchanged.
   corrected (songs of sixteenths only), and the session of the link video
   was recorded with the 1.7.0 build of 23 Nov 2026, before the beat was added. The PERFORM page and the beat
   were tested by scripts only: nobody has played them by hand or listened to the click, and no build was run on
-  hardware or in the plugin.
+  hardware; in the plugin only 1.7.2 was, once (22 Dec 2026), and PERFORM and the beat were not tried there.
 - The mixer that firmware 1.7.1 reports to its host was tested by a script that works the SDK's own host functions
-  for parameters. Nobody has tried it with a mixer controller, in the VIBE FM plugin, in a DAW or in the
-  Playground.
+  for parameters. Nobody has tried it with a mixer controller or in the Playground; in the VIBE FM plugin in REAPER,
+  with firmware 1.7.2, the parameters were listed and Volume, a pan and the selected sound set once (22 Dec 2026),
+  no fader automated, no mute or solo set.
 - The device's beat and time signature (firmware 1.7.0) are not in the song. The package does not read or
   show them, and the song's Inspector shades its cells in fours whatever the device's beat is.
 - The tools for designing sounds are measured, not heard: nobody has listened to a generated sound, a variant or

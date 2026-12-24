@@ -12,7 +12,7 @@ Both sides hold their own copy of the numbers: `sfx-forge/fw_protocol.h` in C an
 
 | Direction | Message | Meaning |
 |---|---|---|
-| device to game | Note On / Off, channel 1, notes 36 to 51 | a pad was played (pad 1 = note 36) on a sound page, MASTER or LINK. On SEQ, SONG, AUTO, PERFORM and MIX the pads have other jobs and send no note |
+| device to game | Note On / Off, channel 1, notes 36 to 51 | a pad was played (pad 1 = note 36) on a sound page, MASTER or LINK. On SEQ, SONG, AUTO, PERFORM and MIX the pads have other jobs and send no note. From firmware 1.8.0 DATA pressed on a sound page, MASTER or LINK is the selected sound's pad and sends its note too: on, and about 0.2 seconds later off |
 | device to game | CC 20 to 25, channel 1 | encoders 1 to 4, A and B on the LINK page |
 | game to device | Note On / Off, notes 36 to 51 | play a pad |
 | game to device | CC 10, channel 2 | telemetry: pitch, 0 to +24 semitones |
@@ -73,7 +73,7 @@ sequenceDiagram
 | Byte | What | Today |
 |---|---|---|
 | 0 | hardware: 0 unknown, 1 VIBE FM | 1 |
-| 1, 2, 3 | firmware version: major, minor, patch | 1, 7, 1 |
+| 1, 2, 3 | firmware version: major, minor, patch | 1, 8, 0 |
 | 4 | profile | 1 |
 | 5 | patch format | 2 |
 | 6 | song format | 6 |
@@ -84,7 +84,8 @@ sequenceDiagram
 | 16 | values in a patch | 25 |
 | 17 | flags: bit 0 pads, bit 1 encoders for the game, bit 2 takes a song's sounds, bit 3 takes telemetry | 15 |
 
-The whole answer today: `F0 7D 56 42 08 01 01 07 01 01 02 06 10 02 08 40 18 20 10 05 06 19 0F F7`. Fields are only
+The whole answer today: `F0 7D 56 42 08 01 01 08 00 01 02 06 10 02 08 40 18 20 10 05 06 19 0F F7`. It is the same on
+a VIBE Box: the firmware cannot tell a Box from a VIBE FM, so byte 0 is 1 and bit 0 of the flags is set there too. Fields are only
 ever added at the end: a reader takes the first 18 bytes and ignores what follows.
 
 ## A patch

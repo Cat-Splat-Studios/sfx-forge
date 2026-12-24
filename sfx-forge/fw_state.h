@@ -8,7 +8,8 @@
  *   4  the two kits and the selected one
  *   5  the control flow's own: what is selected, the sequencer's view, undo, the tour, the link's transfers
  *   6  F1-F6: their captions on each page (SOFT, soft_caption, relabel)
- *      (PERFORM's pad mode, perf_mode, stands at the end of 5)
+ *      (PERFORM's pad mode, perf_mode, stands at the end of 5; after it what a tap began and who else holds a pad:
+ *      tap_slot, pad_hands, shift_kept)
  * Needs:  fw_protocol.h (SLOTS, the song's pieces), core/sfx_song.h, song_way.h.
  * Read:   the rule of the two flows first (sfx-forge.c). A variable here is written by ONE flow. What the audio flow
  *         writes for the controls to read is a single 32-bit value each, marked volatile; everything else the audio
@@ -363,7 +364,7 @@ static uint32_t led_cache[SLOTS];
 /* the pad the mouse holds on the stage */
 static int stage_pad = -1;
 
-/* the tour (MENU): it runs; its next step */
+/* the tour (MENU, or SHIFT + PLAY): it runs; its next step */
 static int tour_on;
 static int tour_i;
 /* when it began */
@@ -442,6 +443,18 @@ enum {
 };
 static int perf_mode;
 
+/* A tap - DATA pressed, a finger on the display - has no hand that lets its sound go. What the tap began and has not
+   let go yet (tap_release, fw_sequencer.h): the sound (-1: nothing waits), whether its note went out to the game, and
+   when it began */
+static int tap_slot = -1;
+static int tap_note;
+static uint64_t tap_t;
+/* the pads a hand holds, and those a note from outside holds (hand_on, fw_events.h): a bit a pad. A tap on one of
+   them lets nothing go */
+static uint16_t pad_hands;
+/* SHIFT is still held, though the SDK said it was let go (its frame over F1-F6, SHIFT + DATA turned: on_event) */
+static int shift_kept;
+
 /* ---- 6. F1-F6 -------------------------------------------------------------------------------------------------- */
 
 // clang-format off
@@ -478,12 +491,12 @@ static int sound_page(void) {
   return page < PG_SEQ;
 }
 
-/* the pages where F1 and F2 belong to the song (LEFT / RIGHT and A: pattern_keys) */
+/* the pages where F1 and F2 belong to the song (LEFT / RIGHT, A / B pressed and A: pattern_keys) */
 static int song_keys(void) {
   return page == PG_SEQ || page == PG_SONG || page == PG_AUTO;
 }
 
-/* the pages where LEFT / RIGHT are the pattern and A is the tempo */
+/* the pages where LEFT / RIGHT (and A / B pressed) are the pattern and A, turned, is the tempo */
 static int pattern_keys(void) {
   return song_keys() || page == PG_PERFORM;
 }

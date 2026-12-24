@@ -52,6 +52,8 @@ Each encoder starts at 64 and sends its new value, 0 … 127, when you turn it. 
 
 The pads send notes 36 – 51 on the sound pages, MASTER and LINK; they arrive as `PadDown(pad, velocity)` and
 `PadUp(pad)`. The pages that use the pads for something else (SEQ, SONG, AUTO, PERFORM, MIX) do not send them.
+From firmware 1.8.0 DATA pressed there is the selected sound's pad and sends its note too: `PadDown`, and about 0.2
+seconds later `PadUp`.
 
 ## The device's side: the LINK page
 
@@ -66,7 +68,8 @@ and 25. On this page A is not the output volume.
 
 ## Telemetry: the game drives the device
 
-**Use case.** A hovercraft's engine hum should rise with speed. You hold the hum's pad on the device, drive in the
+**Use case.** A hovercraft's engine hum should rise with speed. You hold the hum's pad on the device (without pads:
+hold a note 36 to 51 over MIDI; DATA pressed lets go after about 0.2 seconds), drive in the
 game, and turn the sound's knobs on the device until it sounds right at every speed. Then EXPORT it.
 
 1. Put one **SFX Forge Link** in the scene (**Component > SFX Forge > SFX Forge Link**). It opens the ports.

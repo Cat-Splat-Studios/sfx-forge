@@ -12,8 +12,9 @@
  *   MIX      draw_mix
  *   MASTER   draw_master
  *   PERFORM  perform_hint, perform_value, draw_perform
- * Needs:  fw_draw_parts.h (colours, tile_at, footer, texts), fw_sequencer.h (view_win, aut_at, auto_hi, view_to),
- *         fw_pages.h (mix_value), fw_edit.h (pat, pad_name, toast_on, pattern_holds).
+ * Needs:  fw_draw_parts.h (colours, footer, texts), fw_events.h (the layout a finger asks for too: tile_at, PILL_,
+ *         STRIP_, PF_), fw_sequencer.h (view_win, aut_at, auto_hi, view_to), fw_pages.h (mix_value), fw_edit.h (pat,
+ *         pad_name, toast_on, pattern_holds).
  * Read:   these only draw - on_draw (fw_draw.h) decides which of them, and draws the four values beside them. A tile
  *         is one of the 16 pads, 55 x 54 pixels, laid out as the pads are (tile_at). Colours written as numbers are
  *         shades for one state of one thing; the named ones are in fw_draw_parts.h. Three recur:
@@ -68,16 +69,18 @@ static void header(uint32_t rgb, uint32_t pos, uint32_t now) {
       vg_text(ENGINE_NAME[patches[sel].engine], 54 + w, 12, VG_SMALL, rgb, VG_LEFT);
     }
     if (!pill) {
-      /* the kit (SHIFT + ENTER) */
-      vg_round(318, 8, 50, 18, 4, kit == KIT_SFX ? 0x3A2A22 : 0x4A3222);
-      vg_text(KIT_NAME[kit], 343, 9, VG_SMALL, kit == KIT_SFX ? 0xFF8A5C : 0x7FC4FF, VG_CENTER);
+      /* the kit (SHIFT + ENTER or DATA pressed; a finger on it) */
+      vg_round(PILL_X, PILL_Y, PILL_W, PILL_H, 4, kit == KIT_SFX ? 0x3A2A22 : 0x4A3222);
+      vg_text(KIT_NAME[kit], PILL_X + PILL_W / 2, PILL_Y + 1, VG_SMALL, kit == KIT_SFX ? 0xFF8A5C : 0x7FC4FF,
+              VG_CENTER);
     }
   }
-  /* LOOP / SONG (also over a toast and the tour's title) */
+  /* LOOP / SONG (also over a toast and the tour's title; a finger on it changes it, as F1 does on SEQ, SONG and
+     AUTO) */
   if (pill) {
-    vg_rect(314, 4, 58, 26, BG);
-    vg_round(318, 8, 50, 18, 4, loop_mode ? BLUE : 0x3A2A22);
-    vg_text(loop_mode ? "LOOP" : "SONG", 343, 9, VG_SMALL, loop_mode ? BG : TEXT, VG_CENTER);
+    vg_rect(PILL_X - 4, PILL_Y - 4, PILL_W + 8, PILL_H + 8, BG);
+    vg_round(PILL_X, PILL_Y, PILL_W, PILL_H, 4, loop_mode ? BLUE : 0x3A2A22);
+    vg_text(loop_mode ? "LOOP" : "SONG", PILL_X + PILL_W / 2, PILL_Y + 1, VG_SMALL, loop_mode ? BG : TEXT, VG_CENTER);
   }
 
   /* the pattern and the tempo: "A  120" – "A>C 120" while C waits for the bar line */
@@ -325,7 +328,7 @@ static void draw_song(uint32_t step, uint32_t now, int heat) {
     }
   }
   if (!SONG.arr_len) {
-    footer("NO ARRANGEMENT", DIM, "SHIFT + pad 1-8 adds a bar");
+    footer("NO ARRANGEMENT", DIM, "SHIFT + pad 1-8, DATA pressed: a bar");
   } else {
     /* the arrangement: a pattern a bar, 16 bars a line; white: the bar that plays */
     for (int i = 0; i < SONG.arr_len && i < SFX_ARR_MAX; i++) {
@@ -344,14 +347,14 @@ static void draw_song(uint32_t step, uint32_t now, int heat) {
 static void strip_at(int x0, uint32_t step, uint32_t now, const char *hint, uint32_t hint_rgb) {
   for (int k = 0; k < SFX_PATTERNS; k++) {
     char letter[2] = {(char)('A' + k), 0};
-    int x = x0 + k * 13;
-    int y = CY + 209;
+    int x = x0 + k * STRIP_PX;
+    int y = STRIP_Y;
     int next = k == queued && BLINK;
     int plays = step != NO_STEP && now == (uint32_t)k;
     int mine = k == edit_pat;
     int holds = pattern_holds(k);
     // clang-format off
-    vg_round(x, y, 12, 17, 3,
+    vg_round(x, y, STRIP_W, STRIP_H, 3,
              next    ? YELLOW
              : plays ? 0xFFFFFF
              : mine  ? BLUE
@@ -364,12 +367,12 @@ static void strip_at(int x0, uint32_t step, uint32_t now, const char *hint, uint
             VG_CENTER);
     // clang-format on
   }
-  vg_text(hint, x0 + 114, CY + 209, VG_SMALL, hint_rgb, VG_LEFT);
+  vg_text(hint, x0 + 114, STRIP_Y, VG_SMALL, hint_rgb, VG_LEFT);
 }
 
 /* SEQ and AUTO: that row, under the column */
 static void strip(uint32_t step, uint32_t now, const char *hint, uint32_t hint_rgb) {
-  strip_at(262, step, now, hint, hint_rgb);
+  strip_at(STRIP_X, step, now, hint, hint_rgb);
 }
 
 /* ---- LINK ------------------------------------------------------------------------------------------------------ */
@@ -616,24 +619,28 @@ static void draw_master(void) {
 
 /* ---- PERFORM --------------------------------------------------------------------------------------------------- */
 /* The whole pattern as a drum machine shows it: a row a sound, a cell a step, the playhead a column that moves. Under
-   it the four values in one line, and the eight patterns with a word on what the pads are. */
-#define PF_X  84  /* the grid: its left edge … */
-#define PF_W  384 /* … and its width: 16 cells of 24 pixels, 32 of 12 or 64 of 6 */
-#define PF_RH 12  /* a row's height */
+   it the four values in one line, and the eight patterns with a word on what the pads are. (Where the grid is -
+   PF_X, PF_W, PF_RH, and a row's PF_ROW_X, PF_ROW_W - stands in fw_events.h: a finger asks for it.) */
 
-/* what the pads are now, in words (t: room for 40 characters) */
+/* what the pads are now, in words - and a tap on a row, which is that sound's pad (t: room for 48 characters).
+   (PATTERN names the pads alone: there a row is nothing to tap; the eight letters beside this line are) */
 static const char *perform_hint(char *t) {
   if (perf_mode == PERF_SOUNDS) {
-    return !rec ? "PADS: PLAY THE KIT" : running ? "PADS: THE KIT - RECORDING" : "PADS: THE KIT - REC READY: PLAY";
+    // clang-format off
+    return !rec    ? "PADS / TAP: PLAY THE KIT"
+           : running ? "PADS / TAP: THE KIT - RECORDING"
+           :           "PADS / TAP: THE KIT - REC READY: PLAY";
+    // clang-format on
   }
   if (perf_mode == PERF_MUTES) {
-    return "PADS: MUTE - SHIFT + PAD: SOLO";
+    return "PADS / TAP: MUTE - WITH SHIFT: SOLO";
   }
   if (perf_mode == PERF_PATTERNS) {
     return "PADS: 1-8 PATTERN - 9-16 INTENSITY";
   }
-  /* "PADS: STEPS 17-32 OF KICK" (at 16 steps: "PADS: STEPS OF KICK") */
-  strcpy(t, "PADS: STEPS ");
+  /* "PADS / TAP: STEPS 17-32 OF KICK" (at 16 steps: "PADS / TAP: STEPS OF KICK"). The numbers are the 16 steps the
+     pads are; a tap reaches every step of the grid */
+  strcpy(t, "PADS / TAP: STEPS ");
   if (gsteps() > PADS) {
     int w = view_win();
     vg_itoa(w * PADS + 1, t + strlen(t));
@@ -696,7 +703,7 @@ static void draw_perform(uint32_t step, uint32_t now, uint32_t on) {
     int k = 0;
     /* the selected sound's row stands out */
     if (s == sel) {
-      vg_rect(8, y - 1, 464, PF_RH + 1, 0x3E2C23);
+      vg_rect(PF_ROW_X, y - 1, PF_ROW_W, PF_RH + 1, 0x3E2C23);
     }
     vg_rect(11, y + 1, 3, PF_RH - 3, quiet ? 0x6A5248 : c);
     while (k < room && name[k]) {

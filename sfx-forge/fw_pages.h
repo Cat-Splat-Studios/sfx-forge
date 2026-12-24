@@ -1,6 +1,6 @@
 /* fw_pages.h – the pages, and what the arrows and the encoders do on each of them. A part of sfx-forge.c.
  *
- * Holds:  set_page (a page is opened), tab_key (K1-K6), window_step and arrow (LEFT / RIGHT),
+ * Holds:  set_page (a page is opened), tab_key (K1-K6), window_step and arrow (LEFT / RIGHT, and A / B pressed),
  *         mix_value (the byte behind a value of MIX or MASTER),
  *         mix_report / mix_from_host (the mixer as the host's parameters, both ways),
  *         param_nudge / param_put (one of a page's four values, by steps or to a place),
@@ -65,8 +65,8 @@ static void tab_key(int tab) {
   }
 }
 
-/* SEQ, AUTO and PERFORM, SHIFT + LEFT / RIGHT: the 16 steps before / after (a pattern of 32 or 64 steps has two or four
-   such windows - fewer when the bar is short: only those with a step that plays) */
+/* SEQ, AUTO and PERFORM, SHIFT + LEFT / RIGHT (or A / B pressed): the 16 steps before / after (a pattern of 32 or 64
+   steps has two or four such windows - fewer when the bar is short: only those with a step that plays) */
 static void window_step(int d) {
   static char t[24];
   /* lim: the steps of the bar. wins: the windows that hold a step of the bar. w: the window the cursor is in */
@@ -97,8 +97,8 @@ static void window_step(int d) {
   say(t);
 }
 
-/* LEFT / RIGHT: the sound page before or after (WAVE only for a wavetable) – on SEQ, SONG, AUTO and PERFORM the
-   pattern */
+/* LEFT / RIGHT, and A / B pressed (on_event): the sound page before or after (WAVE only for a wavetable) – on SEQ,
+   SONG, AUTO and PERFORM the pattern */
 static void arrow(int d) {
   if (shift && (page == PG_SEQ || page == PG_AUTO || page == PG_PERFORM)) {
     window_step(d);

@@ -16,11 +16,14 @@ flowchart TD
 | | What it is |
 |---|---|
 | **1** | what PLAY plays: **SONG** here, or LOOP. The line under it says `EDIT A - PLAYS B` while you look at one pattern and another plays |
-| **2** | the eight patterns on pads 1 - 8, each with a sketch of what is in it. White: playing. Blue: the one you edit. Blinking yellow: waiting for the bar line |
+| **2** | the eight patterns on pads 1 - 8, each with a sketch of what is in it. White: playing. Blue: the one you edit. Blinking yellow: waiting for the bar line. A tap on a tile is its pad |
 | **3** | INTENSITY on pads 9 - 16, from 12 to 100 %: the tiles light up to the current level ([Device Layers And Intensity](Device-Layers-And-Intensity)) |
 | **4** | PATTERN · CHAIN · INTENSITY · the selected sound's LAYER |
-| **5** | the arrangement: a pattern for each bar, 16 bars a line. The white one is playing; blue are the bars of the pattern you edit. Without an arrangement this place says `NO ARRANGEMENT` |
+| **5** | the arrangement: a pattern for each bar, 16 bars a line. The white one is playing; blue are the bars of the pattern you edit. Without an arrangement this place says `NO ARRANGEMENT`, and under it `SHIFT + pad 1-8, DATA pressed: a bar` |
 | **6** | TO LOOP (or TO SONG) · UNDO · CLR PAT · NEW · SEND to the game · SAVE |
+
+**Without pads** (a VIBE Box has none, and no LEFT, RIGHT, MENU or ENTER): from firmware 1.8.0 every step of this
+page has a second way, named beside it. A tap on a tile is its pad; with SHIFT held it is SHIFT + that pad.
 
 ## What PLAY plays: LOOP or SONG
 
@@ -42,12 +45,15 @@ stateDiagram-v2
   `LOOP: PATTERN REPEATS`.
 - Opening a page changes it only while the song is stopped and REC is not lit.
 - PLAY and STOP never change it.
+- A tap on the LOOP / SONG field in the top line (**1**) changes it too, on SEQ, SONG, AUTO, PERFORM, MIX and
+  MASTER.
 
 ## Choosing a pattern
 
 | | |
 |---|---|
 | **with** | LEFT / RIGHT on SEQ, SONG, AUTO and PERFORM · pads 1 - 8 and encoder 1 on SONG · pads 1 - 8 on PERFORM after F4 PATTERN |
+| **without pads** | encoder A pressed is LEFT, encoder B pressed is RIGHT · encoder 1 on SONG · a tap on one of the eight small pattern fields of SEQ, AUTO and PERFORM |
 | **stopped** | it is there at once |
 | **playing** | it starts on the next bar line. Until then its letter blinks yellow and the top line reads `A>C` |
 
@@ -65,9 +71,9 @@ A game chooses patterns the same way, with a cue: [Unity Cues And Patterns](Unit
 
 | You want | Do this | The top line says |
 |---|---|---|
-| your own order | **SHIFT + pad 1 - 8** adds that pattern as a bar | `BAR ADDED`; at the end `32 BARS: FULL` |
-| to take the last bar away | SHIFT + any of pads 9 - 15 | `BAR REMOVED` |
-| no arrangement (the chain plays again) | SHIFT + pad 16, **twice** | `PRESS AGAIN: CLEAR ARR`, then `ARR CLEARED - F2: UNDO`. With none: `NO ARRANGEMENT` |
+| your own order | **SHIFT + pad 1 - 8** adds that pattern as a bar. Without pads: **encoder 1 pressed** or **DATA pressed** adds the pattern shown | `BAR ADDED`; at the end `32 BARS: FULL` |
+| to take the last bar away | SHIFT + any of pads 9 - 15, or **encoder 2 pressed** | `BAR REMOVED` |
+| no arrangement (the chain plays again) | SHIFT + pad 16, **twice**, or **SHIFT + encoder 2 pressed**, twice | `PRESS AGAIN: CLEAR ARR`, then `ARR CLEARED - F2: UNDO`. With none: `NO ARRANGEMENT` |
 | A, B, C, D in a row, a bar each, without an arrangement | CHAIN (encoder 2) at `A-D` | while there is an arrangement: `ARRANGEMENT IN USE` |
 | a shorter bar | encoder B, 1 - 16 sixteenths | `BAR: 12/16 = 3/4` ([Device Time Signatures](Device-Time-Signatures)) |
 | another tempo | encoder A, 40 - 240. SHIFT + A: the swing, 0 - 100 % | `SWING 20%` |
@@ -89,11 +95,12 @@ flowchart LR
 1. With the song stopped and REC off, press **K5** until the second line says `SONG`. The top line says **SONG**.
 2. Take the demo's order away: hold **SHIFT** and hit **pad 16**. The top line asks `PRESS AGAIN: CLEAR ARR`. Hit
    pad 16 again while it asks: `ARR CLEARED - F2: UNDO`. The place of the arrangement (**5** in the picture at the
-   top) now reads `NO ARRANGEMENT`.
+   top) now reads `NO ARRANGEMENT`. Without pads: hold SHIFT and press **encoder 2**, twice.
 3. Still holding SHIFT, hit **pad 7** twice, then **pad 1**, then **pad 2**. Each hit says `BAR ADDED`, and the row
-   reads G G A B.
-4. One too many? SHIFT + any of **pads 9 - 15** takes the last bar away: `BAR REMOVED`.
-5. Hit **pad 7** (no SHIFT) so that G is the pattern you see, and press **PLAY**. The four bars play in order, round
+   reads G G A B. Without pads: let go of SHIFT, turn **encoder 1** (PATTERN) to G and press it twice, turn it to A and press it,
+   turn it to B and press it. DATA pressed does the same as encoder 1 pressed.
+4. One too many? SHIFT + any of **pads 9 - 15**, or **encoder 2 pressed**, takes the last bar away: `BAR REMOVED`.
+5. Hit **pad 7** (no SHIFT; or turn encoder 1 to G) so that G is the pattern you see, and press **PLAY**. The four bars play in order, round
    and round; the white letter in the row is the bar that plays.
 6. Press **F6 SAVE**.
 
@@ -134,6 +141,7 @@ swing, CHAIN, the bar's length. (After NEW or DEMO, F2 brings the whole song bac
 
 - [The manual, section 10: The song](../docs/MANUAL.md#10-the-song): [what PLAY plays](../docs/MANUAL.md#what-play-plays-loop-or-song), [choosing a pattern](../docs/MANUAL.md#choosing-a-pattern), [the order of the song](../docs/MANUAL.md#the-order-of-the-song), [UNDO](../docs/MANUAL.md#undo)
 - [fw_softkeys.h](../sfx-forge/fw_softkeys.h) - `soft_song`, `arr_edit`, `song_new`, `song_demo`, `pattern_clear`
+- [fw_events.h](../sfx-forge/fw_events.h) - `push_job` and `data_job`: the arrangement by encoder 1, encoder 2 and DATA pressed; `HELP_SONG`
 - [fw_sequencer.h](../sfx-forge/fw_sequencer.h) - `mode_set`, `pattern_pick`
 - [fw_factory.h](../sfx-forge/fw_factory.h) - `demo_song`: the song a device starts with
 - [Song Format](Song-Format) - how the song is packed

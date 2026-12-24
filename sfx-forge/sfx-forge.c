@@ -4,7 +4,7 @@
  * WHAT THE INSTRUMENT IS
  *
  *   two kits     SFX (the game's sound effects) and MUSIC (the instruments the song plays): 16 sounds each. SHIFT +
- *                ENTER (a short press) changes kit
+ *                ENTER (a short press) changes kit - or SHIFT + DATA pressed, or a finger on the kit's name
  *   16 pads      the kit's 16 sounds, each a 28-byte patch (core/sfx_core.h). Five engines: IMPACT, UI BLIP, SCI-FI FM,
  *                FOLEY, WAVETABLE – with envelopes, an LFO, and sends to a chorus, a delay and a reverb
  *   keys         the selected sound as an instrument, in tune, 16 voices
@@ -18,7 +18,8 @@
  *                encoders 1-4 = the four values shown
  *   F1           PRESET: the next of the kit's named sounds (16 for SFX, 23 for MUSIC) onto the selected pad
  *                (SHIFT: the one before)
- *   LEFT RIGHT   the sound page before / after; on SEQ, SONG, AUTO and PERFORM the pattern
+ *   LEFT RIGHT   the sound page before / after; on SEQ, SONG, AUTO and PERFORM the pattern. A and B pressed are the
+ *                same two keys
  *   PLAY         plays what the top line of the song's pages says: LOOP – the pattern repeats, a chosen one takes over
  *                on the bar line – or SONG – the arrangement, else the chain. F1 there changes it; REC lit switches to
  *                LOOP
@@ -33,6 +34,11 @@
  *                drag, the song as 16 rows of steps with their notes, intensity and layer as sliders
  *   MENU         the tour: it plays and names what SFX FORGE can do, a caption at a time. SHIFT + MENU twice: factory
  *                reset
+ *   no pads      a VIBE Box has no pads, keys, ENTER, LEFT, MENU or RIGHT. There DATA pressed is the pad under the
+ *                cursor, a finger on a tile or a row is its pad, encoders 1 and 2 pressed edit the arrangement (1 on
+ *                MIX and PERFORM: mute), A and B pressed are LEFT and RIGHT, SHIFT + PLAY is the tour and SHIFT + STOP,
+ *                twice while nothing plays, the factory reset (fw_events.h). Where a VIBE FM has these, they do the
+ *                same
  *
  * On the sound pages the display shows the selected sound itself – its whole shape and its wave – as the knobs change
  * it.
@@ -69,9 +75,11 @@
  *   fw_sequencer.h    playing and recording, LOOP and SONG, patterns, steps, automation lanes
  *   fw_pages.h        the pages and what the encoders turn on each of them
  *   fw_softkeys.h     F1-F6 on every page: presets, fill, clear, copy, the grid, the arrangement, the mixer
- *   fw_tour.h         the tour (MENU): its script and what runs it
+ *   fw_tour.h         the tour (MENU, SHIFT + PLAY): its script and what runs it
  *   fw_stage_input.h  the stage's layout (960 x 540) and what the mouse does on it
- *   fw_events.h       vibe_on_init; the HOME texts; factory reset; on_event: every pad, key, note and MIDI message
+ *   fw_events.h       vibe_on_init; the HOME texts; factory reset; on_event: every pad, key, note and MIDI message;
+ *                     the ways without pads (DATA and the encoders pressed, a finger on the display) and the layout
+ *                     the finger asks for
  *   fw_draw_parts.h   the display's colours, a value as text, and the pieces a page is drawn from (dial, hud, row)
  *   fw_draw_sound.h   the picture of the selected sound
  *   fw_draw_pages.h   the top line and the pages SEQ, SONG, AUTO, MIX, MASTER, LINK, PERFORM
@@ -104,8 +112,8 @@ VIBE_PARALLEL_AUDIO
 /* The firmware's version. firmware.json says the same: tests/check-identity.mjs reads these three lines from THIS file
    and compares, so they stay here (the identity that carries them is in fw_protocol.h and fw_link.h). */
 #define FW_MAJOR 1
-#define FW_MINOR 7
-#define FW_PATCH 2
+#define FW_MINOR 8
+#define FW_PATCH 0
 
 #include "fw_protocol.h"
 #include "fw_sounds.h"

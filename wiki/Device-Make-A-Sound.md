@@ -25,6 +25,9 @@ NOISE and CRUSH are knobs of the TONE page: noise is mixed in before the filter,
 press ENTER), hit a pad. Press **F1 PRESET** until the name is close. Here: LASER, which is also on pad 9 as the
 device comes.
 
+Without pads (a VIBE Box): SHIFT + DATA pressed, or a tap on the kit's name in the top line, changes kit. Turn DATA
+to choose a sound and press DATA to hear it; press it again to hear a knob you turned.
+
 ![A laser](img/t-sfx-1.png)
 
 The picture is the sound's whole shape from start to end. `0.41s long` under it is its length.
@@ -64,6 +67,9 @@ SUSTAIN is encoder 3 of the ENV page.
 | **OFF** | a **one-shot**: it plays to its end however short you hit the pad | drums, coins, explosions |
 | **above OFF** | **held**: it sounds while the pad or key is down, then rings out over RELEASE | strings, organs, an engine hum |
 
+Without pads and keys a held sound needs a note over MIDI: DATA pressed and a tap let go by themselves after about
+0.2 seconds.
+
 ## The seven sound pages
 
 | Page | Key | Encoders 1 - 4 |
@@ -76,7 +82,7 @@ SUSTAIN is encoder 3 of the ENV page.
 | **LFO** | K3 | LFO RATE · > PITCH · > FILTER · > TIMBRE |
 | **FX** | K4 | CHORUS · DELAY · REVERB · LEVEL |
 
-LEFT and RIGHT also go to the sound page before and after. What every value does, with its range, is in the
+LEFT and RIGHT also go to the sound page before and after, and so do A pressed and B pressed. What every value does, with its range, is in the
 manual's table [Every value](../docs/MANUAL.md#every-value). What A and B are depends on the engine:
 [Device The Five Engines](Device-The-Five-Engines).
 
@@ -92,7 +98,7 @@ manual's table [Every value](../docs/MANUAL.md#every-value). What A and B are de
 | **F6 SAVE** | both kits and the song, on the device | `SAVED` |
 | **pads** | play a sound and select it | |
 | **the keys** | play the selected sound in tune. The device has 16 voices for everything that sounds at once | |
-| **DATA** | selects a sound without playing it | |
+| **DATA** | selects a sound without playing it. Pressed: the selected sound plays, as its pad does. SHIFT + DATA pressed: the other kit | `SFX KIT`, `MUSIC KIT` |
 
 Each pad has its own UNDO, and it holds one step: the next F1, F2 or F4 replaces it. A knob you turned is not
 taken back by UNDO: turn it back.

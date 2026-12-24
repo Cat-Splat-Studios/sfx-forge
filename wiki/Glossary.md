@@ -48,28 +48,29 @@ Words for what a game says when it plays a sound. The Unity pages use them in ev
 
 | Word | Meaning | Taught on |
 |---|---|---|
-| **the device** | SFX FORGE as a player meets it: the firmware running on a VIBE FM, in its plugin, or in a browser | [Device Quick Start](Device-Quick-Start) |
-| **firmware** | the program that SFX FORGE is on the VIBE FM: `sfx-forge.wasm`, version 1.7.2 | [Building From Source](Building-From-Source) |
+| **the device** | SFX FORGE as a player meets it: the firmware running on a VIBE FM or a VIBE Box, in the plugin, or in a browser | [Device Quick Start](Device-Quick-Start) |
+| **firmware** | the program that SFX FORGE is on the VIBE FM: `sfx-forge.wasm`, version 1.8.0 | [Building From Source](Building-From-Source) |
 | **host** | whatever runs the firmware: the hardware, the plugin, the emulator, or a test tool | [Architecture Overview](Architecture-Overview) |
+| **VIBE Box** | the VIBE without pads, keys, ENTER and LEFT / MENU / RIGHT. It has the display with touch, the encoders (all can be pressed), DATA, SHIFT, HOME, RETURN, K1 to K6, F1 to F6 and REC, STOP, PLAY. From firmware 1.8.0 every job has a way with these. Not tried on one | [FAQ](FAQ#does-it-work-on-a-vibe-box), [What Is Tested](What-Is-Tested#without-pads-the-vibe-box) |
 | **Playground** | a web page that runs a firmware file in the browser | [Device Quick Start](Device-Quick-Start) |
 | **emulator** | the VIBE FM SDK's picture of the device in a browser. The link was tested against it | [What Is Tested](What-Is-Tested) |
-| **pad** | one of the 16 square keys. It plays a sound of the kit; on some pages the pads are steps, patterns, points or mutes | [Device Controls And Pages](Device-Controls-And-Pages) |
-| **kit** | 16 sounds on the 16 pads. There are two: **SFX** (the game's sound effects) and **MUSIC** (the instruments the song plays) | [Device Controls And Pages](Device-Controls-And-Pages) |
+| **pad** | one of the 16 square keys. It plays a sound of the kit; on some pages the pads are steps, patterns, points or mutes. Without pads (a VIBE Box): DATA pressed is the pad under the cursor, and a tap on a tile or a row of the display is its pad | [Device Controls And Pages](Device-Controls-And-Pages) |
+| **kit** | 16 sounds on the 16 pads. There are two: **SFX** (the game's sound effects) and **MUSIC** (the instruments the song plays). SHIFT + ENTER is the other kit; so are SHIFT + DATA pressed and, on the sound pages and LINK, a tap on the kit's name in the top line | [Device Controls And Pages](Device-Controls-And-Pages) |
 | **slot** | a sound's place in a kit, 0 to 15. In a message, 16 to 31 means the MUSIC kit | [Link Protocol](Link-Protocol) |
 | **page** | one screen of the device with its own values and soft keys. There are fourteen, reached with K1 to K6 | [Device Controls And Pages](Device-Controls-And-Pages) |
 | **soft key** | F1 to F6 under the display. What they do changes with the page | [Device Controls And Pages](Device-Controls-And-Pages) |
 | **K1 to K6** | the six keys that choose a group of pages: SOUND, ENV, LFO, FX, SEQ, LINK. Pressed again, a key goes to the next page of its group | [Firmware Internals](Firmware-Internals#the-pages-and-the-six-k-keys) |
-| **HOME** | a key: the display lists the open page's controls instead of the page | [Firmware Internals](Firmware-Internals#how-a-frame-is-drawn) |
+| **HOME** | a key, also on a VIBE Box: the display lists the open page's controls instead of the page. Each row names the way without pads beside the pad's | [Firmware Internals](Firmware-Internals#how-a-frame-is-drawn) |
 | **encoder** | one of the four knobs for the values the display shows; A and B are two more | [Device Controls And Pages](Device-Controls-And-Pages) |
 | **display** | the device's screen, 480 × 320 | [Firmware Internals](Firmware-Internals) |
 | **top line** | the first line of the display: the selected sound's pad number, name and engine, and at the right what plays. For about two seconds it shows instead what a key just did | [Device Controls And Pages](Device-Controls-And-Pages) |
 | **second line** | the line under it: the page's name, and on SEQ and PERFORM the pattern you see and its grid | [Device Controls And Pages](Device-Controls-And-Pages) |
 | **transport** | the keys REC, STOP and PLAY | [Device Recording](Device-Recording) |
 | **SHIFT** | a key you hold while you press or turn something else, for its second meaning. Held, it also makes the encoders fast | [Device Controls And Pages](Device-Controls-And-Pages) |
-| **FOCUS** | ENTER held: the VIBE's own frame that DATA moves from control to control. It is not SFX FORGE's | [Device Controls And Pages](Device-Controls-And-Pages) |
+| **FOCUS** | ENTER held, or DATA held (the way on a VIBE Box): the VIBE's own frame that DATA moves from control to control. It is not SFX FORGE's | [Device Controls And Pages](Device-Controls-And-Pages) |
 | **toast** | what the top line says for a moment, like `MUTATED` | [Device Cheat Sheet](Device-Cheat-Sheet#what-the-top-line-says) |
 | **stage** | a bigger picture of the whole instrument for the mouse, in the Playground and the plugin | [Device The Stage](Device-The-Stage) |
-| **tour** | MENU: the device plays by itself and names what it does | [Device Quick Start](Device-Quick-Start) |
+| **tour** | MENU, or SHIFT + PLAY (the way on a VIBE Box): the device plays by itself and names what it does. Any button but SHIFT, a pad, a note or a finger on the display ends it | [Device Quick Start](Device-Quick-Start) |
 | **store** | the device's small file store, written by F6 SAVE | [Device Saving And Reset](Device-Saving-And-Reset) |
 
 ## Music
@@ -106,7 +107,7 @@ Words for what a game says when it plays a sound. The Unity pages use them in ev
 | **mix** | a fader, a pan and a mute for each instrument of the song | [Device Mixer And Effects](Device-Mixer-And-Effects) |
 | **mute, solo** | a muted sound is not heard in the song. While any sound is solo, only the soloed ones are heard | [Device Mixer And Effects](Device-Mixer-And-Effects) |
 | **master** | the song's one delay and one reverb, on the MASTER page | [Device Mixer And Effects](Device-Mixer-And-Effects) |
-| **pad mode** | on PERFORM: what the 16 pads are: STEPS, SOUNDS, MUTES or PATTERN | [Device Perform](Device-Perform) |
+| **pad mode** | on PERFORM: what the 16 pads are: STEPS, SOUNDS, MUTES or PATTERN. A tap on a row follows the mode too, but does nothing in PATTERN | [Device Perform](Device-Perform) |
 | **duck** | turn the music down for a moment so that something else is heard | [Unity Music Mix And Notes](Unity-Music-Mix-And-Notes#ducking) |
 | **stinger** | a few notes the game plays by hand on the song's instruments | [Unity Music Mix And Notes](Unity-Music-Mix-And-Notes#notes-by-hand) |
 

@@ -12,8 +12,9 @@
 //                                       // device
 //   d.listen(); ... d.heard()           // the left channel of every block run since listen(), as samples
 //
-// What a device `d` can do is the object at the end of load(): sysex, event, pad, turn, button, shift, run, listen,
-// heard, take, screen, song. The numbers in e.vibe_wasm_event(type, ...) are the SDK's event types: EVENT below.
+// What a device `d` can do is the object at the end of load(): sysex, event, pad, turn, button, shift, tap, midi, run,
+// listen, heard, take, screen, song, extras. The numbers in e.vibe_wasm_event(type, ...) are the SDK's event types:
+// EVENT below.
 //
 // Two things a check relies on without saying so every time:
 //   - K5 pressed again goes on to its next page: SEQ, SONG, AUTO, PERFORM, and SEQ again (K4: FX, MIX, MASTER).
@@ -25,17 +26,21 @@ export const HEAD = [0xf0, 0x7d, 0x56, 0x42];
 // a second, in blocks of 128 at 48 kHz
 export const SECOND = 375;
 // the SDK's event types (vibe.h), as vibe_wasm_event and d.event take them
-export const EVENT = { PAD: 1, BUTTON: 3, ENCODER: 4 };
+export const EVENT = { PAD: 1, BUTTON: 3, ENCODER: 4, MIDI: 5, TOUCH: 16 };
+// what a touch is (the id of an EVENT.TOUCH): the finger comes down, moves, goes up
+export const TOUCH = { DOWN: 0, MOVE: 1, UP: 2 };
 // the encoders, by their number: 0-3 are the four over the display
 export const ENCODER = { A: 4, B: 5, DATA: 6 };
-// the device's buttons, by the number the firmware knows them by
+// the device's buttons, by the number the firmware knows them by. X1-X6 are the six encoders pressed, as a VIBE Box
+// has them: X1-X4 the four over the display, X5 is A and X6 is B (the SDK's VB_X1 ..)
 // prettier-ignore
 export const BUTTON = {
   F1: 0, F2: 1, F3: 2, F4: 3, F5: 4, F6: 5,
-  SHIFT: 6, ENTER: 9,
+  SHIFT: 6, OCT_DOWN: 7, OCT_UP: 8, ENTER: 9,
   K1: 10, K2: 11, K3: 12, K4: 13, K5: 14, K6: 15,
   RETURN: 16, HOME: 17, LEFT: 18, MENU: 19, RIGHT: 20,
   REC: 21, STOP: 22, PLAY: 23, DATA_PUSH: 24,
+  X1: 64, X2: 65, X3: 66, X4: 67, X5: 68, X6: 69,
 };
 
 // Compiles the firmware once and gives a function that starts a device: device(files) -> d.
@@ -164,6 +169,25 @@ export function load(wasmFile) {
         d.button(id);
         e.vibe_wasm_event(EVENT.BUTTON, BUTTON.SHIFT, 0, 0, 0);
         d.run(2);
+      },
+
+      // a tap on the display at x, y (pixels of its 480 x 320): the finger down, and up again where it came down
+      tap(x, y) {
+        e.vibe_wasm_event(EVENT.TOUCH, TOUCH.DOWN, 1, y * 512 + x, 0);
+        d.run(4);
+        e.vibe_wasm_event(EVENT.TOUCH, TOUCH.UP, 0, y * 512 + x, 0);
+        d.run(4);
+      },
+
+      // a short MIDI message from outside (a note on is 0x90, note, velocity), with no block run
+      midi(status, one, two) {
+        e.vibe_wasm_event(EVENT.MIDI, 0, 0, 0, status | (one << 8) | (two << 16));
+      },
+
+      // 1 when the firmware said that a device's extra buttons are its own (the SDK's vibe_extras_own): X1-X6 then
+      // reach it as buttons, and a host does not make pads of the first four
+      extras() {
+        return e.vibe_wasm_extras ? e.vibe_wasm_extras() : 0;
       },
 
       // the host's parameters, as the firmware declared them (the SDK's vibe_param in memory: eight 4-byte fields)

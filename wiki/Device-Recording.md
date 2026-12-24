@@ -3,6 +3,9 @@
 Keep one pattern playing and play into it: the pads as a drum kit, the keys as notes, a click to keep time, and one
 key to take a bad take back.
 
+Without pads and keys (a VIBE Box), **DATA pressed** plays the selected sound and a tap on a tile plays that tile's
+sound; both are recorded as a pad is. Notes come over MIDI.
+
 Two things decide what happens when you press PLAY and hit a pad: what PLAY plays (**LOOP** or **SONG**), and whether
 **REC** is lit.
 
@@ -43,7 +46,7 @@ press STOP first, or press F1.) Turn DATA to the sound you want to see: here KIC
 **2. Press PLAY.** Pattern A repeats until you press STOP.
 
 **3. Choose an empty pattern: LEFT twice**, for G (or RIGHT six times). If G holds a beat of yours, take H:
-LEFT once. The pattern does not cut in. It starts on the next
+LEFT once. Without LEFT and RIGHT: A pressed is LEFT, B pressed is RIGHT, or tap the pattern's letter. The pattern does not cut in. It starts on the next
 [bar line](Glossary#music), and then it is the one that repeats. Until then:
 
 ![A pattern that waits for the bar line](img/loop-2.png)
@@ -57,6 +60,9 @@ LEFT once. The pattern does not cut in. It starts on the next
 **4. Press REC** once G plays. Now the pads are the drum kit and the keys are the notes. Play in time: every hit is
 written onto the step nearest to it, as hard as you hit it, and you hear it again on the next round. A click keeps
 time.
+
+Without pads: turn DATA to a sound and press DATA in time, or tap the tiles: tile 3 is the KICK, tile 2 the SNARE.
+Each such hit is as hard as the others.
 
 ![Playing it in](img/loop-3.png)
 
@@ -76,15 +82,15 @@ time.
 
 ![UNDO takes the whole take back](img/loop-4.png)
 
-**6. Press REC again.** The pads are the 16 steps once more, and the pattern goes on playing. STOP stops it. STOP
+**6. Press REC again.** The pads (and DATA pressed, and a tap) are the 16 steps once more, and the pattern goes on playing. STOP stops it. STOP
 alone does not switch REC off: it stays lit until you press it again.
 
 ## While REC is lit
 
 | | |
 |---|---|
-| **the pads are the kit** | a hit lands on the nearest step of the pattern's grid. Kick, snare and hat can be played in together |
-| **the keys are the notes** | SHIFT + a pad (on SEQ) or DATA selects an instrument without recording it; then every key is recorded on its step, at its pitch |
+| **the pads are the kit** | a hit lands on the nearest step of the pattern's grid. Kick, snare and hat can be played in together. DATA pressed is the selected sound's pad; on SEQ a tap on a tile is that tile's pad |
+| **the keys are the notes** | SHIFT + a pad (on SEQ; SHIFT + a tap on a tile too) or DATA turned selects an instrument without recording it; then every key, or note over MIDI, is recorded on its step, at its pitch |
 | **the pattern repeats** | switching REC on sets LOOP. If it was SONG the top line says `REC ON: PATTERN LOOPS` |
 | **a click keeps time** | on every beat, higher and louder on the bar line, while REC is lit and it plays. It is the device's own: it is not part of the song, and a game never hears it |
 | **stopped, nothing is recorded** | the pads only sound. The line under the values says `REC READY: PRESS PLAY` |
@@ -98,7 +104,7 @@ alone does not switch REC off: it stays lit until you press it again.
 | **F1** | TO SONG / TO LOOP: what PLAY plays (`SONG: PLAYS IN ORDER`, `LOOP: PATTERN REPEATS`) |
 | **F2 UNDO** | the whole take, from the first hit to STOP, PLAY or REC. Again: redo |
 | **F4 ERASE** | on SEQ, while REC plays: held, erases the selected sound as the bar passes. Otherwise F4 is CLEAR |
-| **LEFT · RIGHT** | another pattern, on the bar line. Until then the display stays on the pattern that plays |
+| **LEFT · RIGHT** | another pattern, on the bar line. Until then the display stays on the pattern that plays. A pressed · B pressed, or a tap on a pattern's letter, do the same |
 
 ## Traps
 
@@ -123,5 +129,5 @@ alone does not switch REC off: it stays lit until you press it again.
 
 - [The manual, "Loop a pattern and play into it"](../docs/MANUAL.md#loop-a-pattern-and-play-into-it), ["Playing it in"](../docs/MANUAL.md#playing-it-in), [UNDO](../docs/MANUAL.md#undo), ["What PLAY plays: LOOP or SONG"](../docs/MANUAL.md#what-play-plays-loop-or-song)
 - [fw_sequencer.h](../sfx-forge/fw_sequencer.h) - `seq_play`, `seq_rec`, `record`, the click
-- [fw_events.h](../sfx-forge/fw_events.h) - REC, SHIFT + REC and F4 held in `on_event`
+- [fw_events.h](../sfx-forge/fw_events.h) - REC, SHIFT + REC and F4 held in `on_event`; `data_job` and `touch_down`: DATA pressed and a tap while REC is lit
 - [fw_edit.h](../sfx-forge/fw_edit.h) - the song's undo

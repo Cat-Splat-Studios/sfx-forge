@@ -5,7 +5,7 @@
  *                           grid_change
  *         AUTO              soft_auto (mode, UNDO, RAMP, CLEAR, COPY, SAVE)
  *         SONG              soft_song (mode, UNDO, CLR PAT, NEW / DEMO, SEND, SAVE) with pattern_clear, song_new,
- *                           song_demo; arr_edit (the arrangement: SHIFT + a pad)
+ *                           song_demo; arr_edit (the arrangement: SHIFT + a pad, encoder 1 or 2 pressed)
  *         MIX, MASTER       soft_mix (MUTE, SOLO, RESET, ALL ON, PLAY, SAVE)
  *         PERFORM           perform_mode, soft_perform (STEPS, SOUNDS, MUTES, PATTERN, FILL, UNDO - with SHIFT: what
  *                           PLAY plays, CLEAR, ALL ON, COPY, the grid)
@@ -364,7 +364,9 @@ static void soft_auto(int f) {
 /* ---- SONG ------------------------------------------------------------------------------------------------------ */
 
 /* the arrangement: a pattern a bar. SONG page, SHIFT + pad 1-8 adds one, SHIFT + pad 9-15 takes the last away, 16 all
-   of them: that asks twice. F2 takes back the bars added and removed in a row (one step), or brings all of them back */
+   of them: that asks twice. F2 takes back the bars added and removed in a row (one step), or brings all of them back.
+   (Without pads: encoder 1 or DATA pressed adds the pattern shown, encoder 2 pressed is pad 9, with SHIFT pad 16 -
+   push_job and data_job, fw_events.h. pad_id is the pad's number from 0.) */
 static void arr_edit(int pad_id) {
   if (pad_id < 8) {
     if (SONG.arr_len >= SFX_ARR_MAX) {

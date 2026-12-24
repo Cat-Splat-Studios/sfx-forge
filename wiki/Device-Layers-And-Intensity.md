@@ -36,7 +36,8 @@ The demo song is set up this way. Each bar begins where its instrument comes in:
 2. Press **K5** twice, for the SONG page.
 3. Turn **encoder 3** (INTENSITY) down, slowly, to 0 %. The instruments drop out in the order of the table, from the
    bottom up, until only the kick is left.
-4. Turn it up again, or hit **pads 9 - 16**: eight levels, an eighth each, from 12 % to 100 %.
+4. Turn it up again, or hit **pads 9 - 16**: eight levels, an eighth each, from 12 % to 100 %. Without pads,
+   encoder 3 is the way; a tap on one of these tiles is its pad.
 
 ![The SONG page at 50 %](img/dv-song-intensity.png)
 
@@ -61,7 +62,7 @@ in pattern A. (The picture is the first one with encoder 3 turned 28 clicks down
 |---|---|
 | to set a sound's LAYER mark | select the sound (DATA), then turn **encoder 4** on SONG or PERFORM. SONG calls it `LAYER of this sound` |
 | a sound that always plays | LAYER 0 % |
-| to set INTENSITY by hand | **encoder 3** on SONG or PERFORM, or **pads 9 - 16** on SONG (on PERFORM after F4 PATTERN) |
+| to set INTENSITY by hand | **encoder 3** on SONG or PERFORM, or **pads 9 - 16** on SONG (on PERFORM after F4 PATTERN). Without pads: encoder 3, or a tap on tiles 9 - 16 of SONG |
 | the game to set it | it sends one number: [Unity Adaptive Music](Unity-Adaptive-Music) |
 
 A recipe: low LAYER marks for the calm instruments, high marks for the tense ones. The game then sets the intensity

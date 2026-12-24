@@ -7,8 +7,8 @@ two flows.
 The firmware is one compilation unit: the compiler is given the one file `sfx-forge/sfx-forge.c`. It includes 19
 parts named `fw_*.h`, once, in a fixed order, plus `song_way.h`. Each part uses what the parts before it define.
 
-The keys this page names (K1 to K6, F1 to F6, HOME, MENU, SHIFT) and the words FOCUS, stage and tour are in the
-[Glossary](Glossary#the-device); `P`, `SONG`, `WAY` and the queue are on
+The keys this page names (K1 to K6, F1 to F6, HOME, MENU, SHIFT) and the words FOCUS, stage, tour and VIBE Box are in
+the [Glossary](Glossary#the-device); `P`, `SONG`, `WAY` and the queue are on
 [Architecture Overview](Architecture-Overview#the-firmwares-two-flows).
 
 ## How a key press travels
@@ -44,9 +44,9 @@ The same in words:
    `song_hand()`.
 2. `on_event` decides nothing itself. It gives the event to FOCUS first (the SDK's frame for controllers without
    the keys), sends on what waits (`out_pump`), takes in what the audio did (`seq_poll`), and then has one `case`
-   for each kind of event: a pad, a note, MIDI, SysEx, a parameter set by the host, an encoder, the stage, a
-   button.
-3. The pad case asks which page is open. On SEQ it calls `step_toggle` (`fw_sequencer.h`).
+   for each kind of event: a pad, a note, MIDI, SysEx, a parameter set by the host, an encoder, the stage, a finger
+   on the display, a button. It also lets go the sound a tap began, when its time has come (`tap_poll`).
+3. The pad case calls `pad_job`, which asks which page is open. On SEQ it calls `step_toggle` (`fw_sequencer.h`).
 4. `step_toggle` calls `undo_open` so that F2 can take the edit back, flips the step's bit in `SONG`, and, because
    the song stands still, calls `send()` twice so you hear the step.
 5. `song_hand()` copies the changed pattern into `WAY`. At the start of the next block the audio takes it and reads
@@ -56,15 +56,24 @@ To find what any key does, start in `on_event`: it names the function for every 
 
 | Event | Goes to |
 |---|---|
-| a pad | by page: `step_toggle` (SEQ), `pattern_pick` or `intensity_set` (SONG), `auto_toggle` (AUTO), `perform_pad` (PERFORM), mute or solo (MIX), else `pad` (it plays its sound) |
+| a pad | `pad_job`, by page: `step_toggle` (SEQ), `pattern_pick` or `intensity_set` (SONG), `auto_toggle` (AUTO), `perform_pad` (PERFORM), mute or solo (MIX), else `pad` (it plays its sound) |
 | a note | notes 36 to 51 from outside are the pads; else a key plays the selected sound at that pitch |
 | MIDI | the game's telemetry: CC 10 to 15 on channel 2 |
 | SysEx | `sysex_in` (`fw_link.h`) |
 | a parameter set by the host | `mix_from_host` (`fw_pages.h`): one of the mixer's goes into the song |
 | an encoder | `encoder` (`fw_pages.h`) |
 | the stage (the mouse) | `stage_event` (`fw_stage_input.h`) |
+| DATA pressed, a short press without SHIFT | `data_job`: the pad under the cursor, by page |
+| encoder 1 to 4 pressed | `push_job`: the arrangement on SONG, mute and solo on MIX and PERFORM |
+| A or B pressed | `arrow` (`fw_pages.h`), as LEFT and RIGHT |
+| a finger on the display | `touch_down`: a tile or a row as its pad (`tap_pad`), a pattern, the pill in the top line |
 | F1 to F6 | by page: `soft_sound`, `soft_seq`, `soft_song`, `soft_auto`, `soft_mix`, `soft_perform` (`fw_softkeys.h`) |
 | K1 to K6 | `tab_key` (`fw_pages.h`), which calls `set_page` |
+
+The four rows from "DATA pressed" on are new with firmware 1.8.0. They are how a VIBE Box, which has no pads, no
+keys and no ENTER, LEFT, MENU or RIGHT, does what those do. SHIFT + PLAY is the tour there and SHIFT + STOP, while
+nothing plays, the factory reset. The rule and its traps:
+[Firmware Add A Page Or Key](Firmware-Add-A-Page-Or-Key#every-job-has-a-way-without-pads).
 
 ## The pages and the six K keys
 
@@ -93,8 +102,8 @@ The host calls `vibe_on_draw`, which calls `on_draw` (`fw_draw.h`), then `mix_re
 
 | Part | What it does |
 |---|---|
-| 1 | what must go on whether or not anything is seen: `out_pump` (the link), `tour_pump` (the tour), `seq_poll` (the sequencer) |
-| 2 | HOME: the page's controls instead of the page, from a `HELP_...` table. Nothing else is drawn |
+| 1 | what must go on whether or not anything is seen: `out_pump` (the link), `tour_pump` (the tour), `seq_poll` (the sequencer), `tap_poll` (a tap's sound is let go) |
+| 2 | HOME: the page's controls instead of the page, from a `HELP_...` table. Nothing else is drawn. A row names the way without pads beside the pad's |
 | 3 | the top line (`header`), and under it the page's name, the pattern and six marks for K1 to K6 |
 | 4 | the 16 pads' lights. A light is sent to the host only when it changes (`led_cache`) |
 | 5 | the page itself: one function for each page (`scene`, `draw_seq`, `draw_song`, `draw_auto`, `draw_mix`, `draw_master`, `draw_link`, `draw_perform`) and the four values over encoders 1 to 4 |
@@ -124,9 +133,9 @@ In include order. That order is also the order of the code in the built `.wasm`.
 | `fw_sequencer.h` | playing and recording, LOOP and SONG, patterns, steps, automation lanes |
 | `fw_pages.h` | `set_page`, `tab_key`, `arrow`, the mixer as the host's parameters (`mix_report`, `mix_from_host`), and what the encoders turn on each page (`encoder`) |
 | `fw_softkeys.h` | F1 to F6 on every page |
-| `fw_tour.h` | the tour (MENU): its script and what runs it |
+| `fw_tour.h` | the tour (MENU, or SHIFT + PLAY): its script and what runs it |
 | `fw_stage_input.h` | the stage's layout and what the mouse does on it |
-| `fw_events.h` | `vibe_on_init`, the HOME texts, `factory_reset`, `on_event` |
+| `fw_events.h` | `vibe_on_init`, the HOME texts, `factory_reset`, `pad_job`, the ways without pads (`data_job`, `push_job`, `touch_down`) with the layout a finger asks for, `on_event` |
 | `fw_draw_parts.h` | the colours, a value as text, and the pieces a page is drawn from (`dial`, `hud`, `row`) |
 | `fw_draw_sound.h` | the picture of the selected sound |
 | `fw_draw_pages.h` | the top line and the pages SEQ, SONG, AUTO, MIX, MASTER, LINK, PERFORM |
@@ -249,7 +258,7 @@ All shared state is in `fw_state.h`, in six groups.
 | 2. the song as the controls have it | `SONG`, `WAY` | the controls |
 | 3. the pages | the `PG_` enum, `TAB_OF`, `PAGE_PARAMS` | constants |
 | 4. the two kits | `kits`, `kit`, the macro `patches` | the controls |
-| 5. the control flow's own | `sel`, `page`, `shift`, `rec`, the undo, the tour, the link's transfers, `perf_mode` | the controls |
+| 5. the control flow's own | `sel`, `page`, `shift`, `rec`, the undo, the tour, the link's transfers, `perf_mode`, what a tap began (`tap_slot`, `pad_hands`) | the controls |
 | 6. F1 to F6 | `SOFT`, `soft_caption`, `relabel` | constants and helpers |
 
 Two traps:

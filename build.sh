@@ -7,7 +7,7 @@
 #
 # How it reads: 1. where things are, 2. the build, 3. the checks - each a scene (tests/<name>.json) that the SDK's
 # wasmtest plays into out/<name>, and a check (tests/check-<name>.mjs) that judges what came out. A check says at its
-# top what it proves. The run ends at the first check that fails (set -e); when all pass, 26 lines say PASSED.
+# top what it proves. The run ends at the first check that fails (set -e); when all pass, 27 lines say PASSED.
 set -e
 
 # ---- 1. where things are ------------------------------------------------------------------------------------------
@@ -127,6 +127,10 @@ node "$ROOT/tests/check-grid-keys.mjs" "$WASM"
 
 # the PERFORM page (1.7.0): the whole pattern as a grid, and the pads as steps, the kit, mutes or patterns
 node "$ROOT/tests/check-perform.mjs" "$WASM"
+
+# a VIBE Box (1.8.0): no pads, no keys, no ENTER, LEFT, MENU or RIGHT - DATA and the encoders pressed, SHIFT + PLAY and
+# SHIFT + STOP, taps on the display do their jobs, and the pads beside them still give the same song
+node "$ROOT/tests/check-box.mjs" "$WASM"
 
 # the beat and the time signature (1.7.0): FILL and the click follow the beat, which is the device's and not the song's
 node "$ROOT/tests/check-meter.mjs" "$WASM"

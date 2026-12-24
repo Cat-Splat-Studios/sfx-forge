@@ -19,7 +19,8 @@ drops what stands between the steps that stay, so it asks first when there is so
 ## A hi-hat roll, step by step
 
 **1. Kick and hats.** Press **K5**, and **RIGHT** until you are on an empty pattern: G in the demo song. DATA to
-KICK, **F3 FILL** once. DATA to HI-HAT, F3 FILL twice: a hat on every eighth note.
+KICK, **F3 FILL** once. DATA to HI-HAT, F3 FILL twice: a hat on every eighth note. (Without RIGHT, on a VIBE
+Box: B pressed, or a tap on the pattern's letter.)
 
 **2. Press SHIFT + F6.** The top line says `GRID 1/32`. Nothing sounds different. The hats stood on steps 1, 3, 5 ...;
 now they stand on 1, 5, 9 ... of 32.
@@ -35,6 +36,9 @@ now they stand on 1, 5, 9 ... of 32.
 
 **3. Press SHIFT + RIGHT.** `STEPS 17-32`: the pads are the second half of the bar. The hats are on pads 1, 5, 9
 and 13. Hit **pads 10, 11, 12, 14, 15 and 16**: the last beat is full, eight notes where four sixteenths were.
+
+Without pads: **SHIFT + B pressed** is SHIFT + RIGHT, and a tap on a tile is its pad. Or turn **encoder 1** STEP to
+steps 26, 27, 28, 30, 31 and 32 and press **DATA** on each: the frame goes through all 32 steps by itself.
 
 ![The second 16 steps, with the roll](img/grid-2.png)
 
@@ -64,23 +68,23 @@ message says so: `GRID 1/16 - F6: UNDO`.
 | **SHIFT + F6** | the pattern's grid one level finer | `GRID 1/32`, `GRID 1/64`; at the end `FINEST: 1/64` |
 | **SHIFT + F5** | one level coarser. It asks when something would be dropped | `GRID 1/32 - F2: UNDO`, `GRID 1/16 - F2: UNDO`, or `AGAIN: G DROPS 4`; at the end `COARSEST: 1/16` |
 | **SHIFT held** | F5 and F6 on the display say what they will do | `TO 1/16`, `TO 1/32`, `TO 1/64`, or `IS 1/16`, `IS 1/64` at the two ends |
-| **SHIFT + RIGHT · LEFT** | the 16 steps after and before, round and round | `STEPS 17-32`. At 1/16: `1/16: ALL STEPS SHOWN`. In a bar so short that it has only 16 steps or fewer: `BAR ENDS AT STEP 12` |
-| **encoder 1 STEP** (SEQ and AUTO; on PERFORM encoder 1 is VOLUME) | goes through all 16, 32 or 64 steps one by one. The pads follow the frame | |
+| **SHIFT + RIGHT · LEFT** (SHIFT + B · A pressed) | the 16 steps after and before, round and round | `STEPS 17-32`. At 1/16: `1/16: ALL STEPS SHOWN`. In a bar so short that it has only 16 steps or fewer: `BAR ENDS AT STEP 12` |
+| **encoder 1 STEP** (SEQ and AUTO; on PERFORM encoder 1 is VOLUME) | goes through all 16, 32 or 64 steps one by one. The pads follow the frame. DATA pressed is the framed step (on AUTO its point) | |
 | **F2** (PERFORM: F6) | takes a change of grid back, with everything it dropped | `UNDO: GRID`. Again: `REDO: GRID` |
 
-Plain LEFT and RIGHT still choose the pattern.
+Plain LEFT and RIGHT, and plain A and B pressed, still choose the pattern.
 
 ## What changes at a finer grid
 
 | | At 1/16 | At 1/32 and 1/64 |
 |---|---|---|
-| the pads and tiles | all 16 steps | 16 of the 32 or 64; SHIFT + LEFT and RIGHT move them |
-| under the values on SEQ | `PADS: THE 16 STEPS` | the bar strip (on AUTO too, once a target is chosen) |
+| the pads and tiles | all 16 steps | 16 of the 32 or 64; SHIFT + LEFT and RIGHT (SHIFT + A and B pressed) move them |
+| under the values on SEQ | `PADS / TAP: THE 16 STEPS` | the bar strip (on AUTO too, once a target is chosen) |
 | LENGTH (encoder 4) | AUTO, or 1 - 15 steps | AUTO, or up to 31 (1/32) or 63 (1/64) steps of this grid |
 | F3 FILL | `EVERY 1/4`, `EVERY 1/8`, `EVERY 1/16`, `SOUND CLEARED` | one press more: `EVERY 1/32` before `SOUND CLEARED`. It never fills every 1/64 |
 | a hit in a take | lands on the nearest sixteenth | lands on the nearest step of the finer grid |
 | the SONG page | | a small `32` or `64` in the corner of the pattern's tile |
-| PERFORM | 16 cells a row | 32 or 64 narrower cells a row: still the whole bar |
+| PERFORM | 16 cells a row | 32 or 64 narrower cells a row: still the whole bar. In STEPS a tap on a cell switches that step |
 
 ## Traps
 
@@ -105,5 +109,5 @@ Plain LEFT and RIGHT still choose the pattern.
 
 - [The manual, "A finer grid: 1/32 and 1/64"](../docs/MANUAL.md#a-finer-grid-132-and-164): [the keys of the grid](../docs/MANUAL.md#the-keys-of-the-grid), [reading the page](../docs/MANUAL.md#reading-the-page-at-132-and-164), [a short bar](../docs/MANUAL.md#a-short-bar), [recording at a finer grid](../docs/MANUAL.md#recording-at-a-finer-grid)
 - [fw_softkeys.h](../sfx-forge/fw_softkeys.h) - `grid_change`, `fill`
-- [fw_pages.h](../sfx-forge/fw_pages.h) - `window_step`: SHIFT + LEFT and RIGHT
+- [fw_pages.h](../sfx-forge/fw_pages.h) - `window_step`: SHIFT + LEFT and RIGHT, or SHIFT + A and B pressed (`arrow`)
 - [sfx_song.h](../core/sfx_song.h) - `sfx_pattern_regrid`, `sfx_pattern_regrid_loss`

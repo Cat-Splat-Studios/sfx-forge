@@ -4,7 +4,7 @@
 [the Unity manual](UNITY.md) what the package does. This page says where each thing is made, how to build and test
 it, and what must change together.
 
-It describes the repository at firmware 1.7.2, song format 6, patch format 2.
+It describes the repository at firmware 1.8.0, song format 6, patch format 2.
 
 | I want to … | Go to |
 |---|---|
@@ -62,7 +62,7 @@ How the pieces depend on each other:
                   ../unity-sfx-forge   (the package repository: generated, never edited by hand)
 
   tests around them:
-    build.sh ............... the built .wasm: 23 scene and host checks, vibe-check, the two-thread stress test
+    build.sh ............... the built .wasm: 24 scene and host checks, vibe-check, the two-thread stress test
     tests/dotnet ........... Runtime/Core + sfxforge.dll, against what the firmware sent in build.sh's run
     tests/unity-inspectors . the package's Editor code (EditMode)
     unity/Demo ............. the showcase's editor checks and PlayMode tests
@@ -111,20 +111,21 @@ copies out again. Then it strips the debug sections from the `.wasm`: they hold 
 
 When it is right:
 
-- It ends with exit code 0, and 26 lines of the output say `PASSED`. The first is `vibe-check`'s, the last is
+- It ends with exit code 0, and 27 lines of the output say `PASSED`. The first is `vibe-check`'s, the last is
   `store PASSED`. Count them: `sh build.sh | grep -c PASSED`. In order: `vibe-check`'s line, then `tour`, `daw`,
   `guide`, `reset`, `metronome`, `loop`, `modes`, `take`, `edit`, `undo`, `retake`, `grid`, `regrid`, `take64`,
-  `grid keys`, `perform`, `meter`, `mixer`, `stress-fuzz`, `atomic`, `song way stress`, `song export`, `identity`,
-  `wire`, `store`. That is `vibe-check`, 24 checks, and the short run of the fuzzer
-  ([Stress tests](#stress-tests)). (1.7.0 had 24 lines: `mixer` came with 1.7.1, `stress-fuzz` with 1.7.2.)
-- Every check prints `  ok    …` lines: 274 in a whole run of 1.7.2 (`sh build.sh | grep -c "  ok  "`); `meter`
-  prints 21 of them, `mixer` 27 and `stress-fuzz` 8, one a seed. A whole run of 1.7.1 had 266, one of 1.7.0 had
-  239. A failure prints `  FAIL  …` and the run stops there.
+  `grid keys`, `perform`, `box`, `meter`, `mixer`, `stress-fuzz`, `atomic`, `song way stress`, `song export`,
+  `identity`, `wire`, `store`. That is `vibe-check`, 25 checks, and the short run of the fuzzer
+  ([Stress tests](#stress-tests)). (1.7.0 had 24 lines: `mixer` came with 1.7.1, `stress-fuzz` with 1.7.2, `box`
+  with 1.8.0.)
+- Every check prints `  ok    …` lines: 398 in a whole run of 1.8.0 (`sh build.sh | grep -c "  ok  "`); `box`
+  prints 124 of them, `meter` 21, `mixer` 27 and `stress-fuzz` 8, one a seed. A whole run of 1.7.2 had 274, one of
+  1.7.1 had 266, one of 1.7.0 had 239. A failure prints `  FAIL  …` and the run stops there.
 - `sha256sum build/sfx-forge.wasm` gives the same hash before and after a change that only moves text. This is how
   the readability pass was proved.
 
 **A hash belongs to one state of the source.** It says nothing about a version: any change to the code gives
-another. Compare a hash only with one you took yourself, just before your change. The six that were written down:
+another. Compare a hash only with one you took yourself, just before your change. The seven that were written down:
 
 | Firmware | State of the source | sha256 of `build/sfx-forge.wasm` |
 |---|---|---|
@@ -134,6 +135,7 @@ another. Compare a hash only with one you took yourself, just before your change
 | 1.7.0 | the same, with the LINK page's footer corrected (`the knobs send CC 20-25 to it`): one text of the display | `f52354354399d9a6a4d886c1e1b9c22f11ac85d94faa4276a98a7bd0fb78df6e` |
 | 1.7.1 | the mixer as the host's parameters (`tests/check-mixer.mjs`): 1.7.1 as it was released | `f6469a3600a967374fcbc832434ae1c84a184f452c6ab7ac12141cb5f90f4df8` |
 | 1.7.2 | what the host hands over is looked at first, and the output is clamped (`tests/stress-fuzz.mjs`) | `e06896756c24c573e3e261c24bad32dd2f19191c2b14df57fb64486bc5f45b8c` |
+| 1.8.0 | every job has a way without pads, keys, ENTER, LEFT, MENU and RIGHT (`tests/check-box.mjs`). Built with SDK 31: see under the table | `81830d95f46f83d3765261b262b1244a62879a3dbfeab42705a1b9857de8d9f5` |
 
 Three rows say 1.7.0: the version was not released between them, so its number stayed, and the hash changed with the
 code. 1.7.0 was then released (25 Nov 2026, the GitHub release `v1.7.0`), so the next change got a number of its
@@ -145,14 +147,23 @@ released the same day, so the hardening that the stress tests asked for is 1.7.2
 1.7.2 (25 Nov 2026, the same two SDKs; 26 lines `PASSED` and 274 `ok` lines with each; the file is 285292 bytes).
 Another SDK, or another Zig, may give another hash for the same source.
 
+The hash of 1.8.0 (22 Dec 2026) is that of a build with the VIBE FM SDK 31 (upstream commit `bf4b58f` of
+16 Dec 2026) and Zig 0.13.0, on Windows: 27 lines `PASSED` and 398 `ok` lines; the file is 288491 bytes. So it
+is not to be compared with the rows above it, which older SDKs gave. A build of 1.8.0 with SDK 27 passed
+all checks too, before the last two small changes to the source, and gave another hash, as another SDK does; the
+final source was built and checked with SDK 31 only. Every scene's `audio.wav` and `midi.json` (26 files) came out
+byte for byte as the source of 1.7.2 gives them with the same SDK and Zig: that is how it was shown that 1.8.0
+changes nothing a pad or a key did. 1.8.0 has no GitHub release yet.
+
 The manifest is not in the `.wasm`. When the `license` of `sfx-forge/firmware.json` became `GPL-3.0-or-later`
 (24 Nov 2026), the hash stayed `f5235435…`, with the SDK in `.tools` and with the one in `out/sdk-latest`, and
 all 24 lines said `PASSED` both times. `build/sfx-forge.zip` holds the manifest and did become another file.
 
 Each check is a scene `tests/<name>.json` played by the SDK's `wasmtest` into `out/<name>`, then judged by
-`tests/check-<name>.mjs`. A check says at its top what it proves and how to run it alone. Eight checks have no scene:
+`tests/check-<name>.mjs`. A check says at its top what it proves and how to run it alone. Nine checks have no scene:
 they load the `.wasm` themselves through `tests/host.mjs` (`check-identity.mjs`, `check-grid-keys.mjs`,
-`check-perform.mjs`, `check-meter.mjs`, `check-mixer.mjs`, `check-atomic.mjs`, `check-wire.mjs`, `check-store.mjs`).
+`check-perform.mjs`, `check-box.mjs`, `check-meter.mjs`, `check-mixer.mjs`, `check-atomic.mjs`, `check-wire.mjs`,
+`check-store.mjs`).
 The fuzzer, `tests/stress-fuzz.mjs`, has no scene either and is a host of its own.
 The README's table "Build" lists what each one checks.
 
@@ -161,6 +172,16 @@ The README's table "Build" lists what each one checks.
 `setParam(i, value)` sets one as a controller or a DAW would (`vibe_wasm_param_set`: the firmware gets
 `VIBE_EV_PARAM`), and `changed()` gives the numbers of those the firmware itself set since it was asked last
 (`vibe_wasm_param_changed`). `check-mixer.mjs` is built on these four. It is not the plugin and not a controller.
+
+From firmware 1.8.0 it also plays the controls a VIBE Box has in place of pads: `BUTTON.X1` to `X6` are the six
+encoders pressed (X1 – X4 the four over the display, X5 is A, X6 is B: the SDK's `VB_X1` and on), `tap(x, y)` is
+a finger on the display (`EVENT.TOUCH`: down, and up again at the same place, the place as `y * 512 + x`),
+`midi(status, one, two)` a short MIDI message from outside, and `extras()` says whether the firmware called
+`vibe_extras_own`. `check-box.mjs` is built on these:
+
+| Check | What it is | Proves | Cannot see |
+|---|---|---|---|
+| `tests/check-box.mjs` (`box PASSED`, after `perform`; 124 `ok` lines) | the built `.wasm` on `tests/host.mjs`, no scene, played with only what a VIBE Box has: RETURN, HOME, SHIFT, F1 – F6, REC STOP PLAY, K1 – K6, DATA and the six encoders turned and pressed, taps on the display, notes over MIDI. Each case starts devices of its own from the factory state | that the firmware says the encoders' pushes are its own; A and B pressed as LEFT and RIGHT, with SHIFT too; DATA pressed as the pad under the cursor on every page, and that the sound it began is let go by itself and its note 36 – 51 goes out, on and off; DATA held (FOCUS), SHIFT + DATA pressed (the kit key) and FOCUS' frame on a key are as they were; encoders 1 and 2 pressed on SONG, encoder 1 on MIX and PERFORM, and that every other push does nothing; SHIFT + PLAY (the tour, and no song starts); SHIFT + STOP (it stops a running song; with nothing running the factory reset, which asks); every tap: tiles, PERFORM's rows by mode, the eight pattern fields, the pill; that a tap on nothing, a tap under HOME's text and a touch that is no tap do nothing, and that a tap ends the tour and does nothing else. Where the pads have the same job, a second device does it with pads (and LEFT, RIGHT, MENU, ENTER), and the songs both send must be the same byte for byte | the display's texts (HOME's tables, the footers and hints); the zones a real host keeps for itself (the soft keys' strip, a drag in a knob's column) and how a host delivers a push or a tap; a Box itself. Solo is read from the host's parameters: a song does not keep it. Not asserted: plain ENTER, the time of a tap's own release, SHIFT + encoder 1 on SONG, the stage's mouse hold beside a tap |
 
 ### The native library
 
@@ -181,8 +202,9 @@ dotnet run -c Release --project tests/dotnet -- .      # after sh build.sh. Abou
 It compiles `Runtime/Core/*.cs` with the tests and loads the committed `sfxforge.dll`. It reads `out/midi.json` and
 `out/audio.wav`, which `sh build.sh` wrote, so run that first. When it is right: 205 lines `  ok    …`, and the last
 line is `PASSED` (a failure: `FAILED (n)`, exit code 1). `Program.cs` says which file holds which section. It was
-run with firmware 1.7.2 on 25 Nov 2026 and passed, with 205 `ok` lines; `IdentityTests.cs` expects the identity of
-1.7.2.
+run with firmware 1.7.2 on 25 Nov 2026 and passed, with 205 `ok` lines. `IdentityTests.cs` now expects the identity
+of 1.8.0; with 1.8.0 it was run on 22 Dec 2026 and passed, with 205 `ok` lines, on the build before the last two
+small changes to the firmware, which touch nothing it reads but the version.
 
 ### The two-thread test alone
 
@@ -224,7 +246,9 @@ fixes level 0 failed 5 of 40 seeds and level 1 all 40, both by the overshoot onl
 traps, hangs). `stress-flows` on the same code: seeds 1 – 5 of 20 seconds passed; seed 7 for 120 seconds passed
 (about 760 thousand events, 130 thousand draws); seeds 1 – 5 of 20 seconds with `hostile wild` passed. It had found
 nothing in its default mode before the fixes either. With the final 1.7.2 build the short run in `sh build.sh`
-passed. **`midi-torture` was built and asked for `--list`, no more: it has never sent a byte to a port, and the
+passed. With firmware 1.8.0 (22 Dec 2026) the short run in `sh build.sh` passed, and so did the fuzzer's 40 seeds
+of the first command above (`stress-fuzz PASSED`) and `sh tests/stress-flows.sh` (`flows stress PASSED`); the
+longer runs of this paragraph were not made again. **`midi-torture` was built and asked for `--list`, no more: it has never sent a byte to a port, and the
 plugin was never under it.** It is the owner's tool to run.
 
 `emulator-torture` was run on 25 Nov 2026 with firmware 1.7.2: its self-test, seeds 1 to 4 at level 1 and seeds 1 and
@@ -411,7 +435,7 @@ Every file's header says what it holds. These are the doors.
 | **the sound (the engines)** | `core/sfx_core.h`: the `SFX_P_*` list (what a patch is), then `sfx_voice_render` (the signal chain, top to bottom), then `sfx__control` (where knobs become frequencies). `core/sfx_wavetable.h`, `sfx__wt_harmonic`, for the tables |
 | **the song format** | `core/sfx_song.h`: the structs `sfx_pattern` and `sfx_song`, then the block comment of section 4 (the byte layout of format 6 and of formats 1 to 5), then `sfx_song_pack` and `sfx_song_unpack` |
 | **the player** | `core/sfx_song.h`: `sfx_player`, then `sfx_player_render` (it has a summary at its top), with `sfx__render` and `sfx__sub`. Effects: `sfx_fx_process`. Automation: `sfx_auto` |
-| **the firmware's pages and keys** | `sfx-forge/sfx-forge.c` (the header: the map of the parts). `fw_state.h` for the pages (`PG_*`, `TAB_OF`, `PAGE_PARAMS`, `SOFT`). `fw_events.h`, `on_event`: it names the function for every pad, key and message. Then `fw_pages.h` (`set_page`, `tab_key`, `encoder`) and `fw_softkeys.h` (`soft_sound`, `soft_seq`, `soft_song`, `soft_auto`, `soft_mix`, `soft_perform`). The sequencer's keys: `fw_sequencer.h`. PERFORM is the page to read for pads that change their job: the table under this one |
+| **the firmware's pages and keys** | `sfx-forge/sfx-forge.c` (the header: the map of the parts). `fw_state.h` for the pages (`PG_*`, `TAB_OF`, `PAGE_PARAMS`, `SOFT`). `fw_events.h`, `on_event`: it names the function for every pad, key and message. Then `fw_pages.h` (`set_page`, `tab_key`, `encoder`) and `fw_softkeys.h` (`soft_sound`, `soft_seq`, `soft_song`, `soft_auto`, `soft_mix`, `soft_perform`). The sequencer's keys: `fw_sequencer.h`. PERFORM is the page to read for pads that change their job: the table under this one. A device without pads: the third table under this one, "The ways without pads" |
 | **the display** | `fw_draw.h`, `on_draw`: seven numbered parts, one branch a page. The pages' pictures: `fw_draw_pages.h` (`draw_seq`, `draw_song`, `draw_auto`, `draw_mix`, `draw_master`, `draw_link`, `draw_perform`) and `fw_draw_sound.h` (`scene`). The pieces: `fw_draw_parts.h` (`hud`, `row`, `dial`, `param_text`). The stage: `fw_stage_draw.h` (`on_stage`) and `fw_stage_input.h` (`stage_event`) |
 | **the link (SysEx)** | README, "The link". `fw_protocol.h` for the bytes. `fw_link.h`: `sysex_in` (in), `out_pump` with `export_pump`, `ident_pump`, `dump_pump` (out), `song_piece` (a song arriving). In C#: `Runtime/Core/SfxProtocol.cs`, then `SfxLink.cs` and `SfxSongTransfer.cs` |
 | **the mixer as the host's parameters** | `fw_sounds.h`: the enum `P_…` and `PARAMS`, `GROUPS`. Then `fw_pages.h`: `mix_now`, `mix_report`, `mix_from_host`. Where they are called: `sfx-forge.c` (`vibe_on_event`, `vibe_on_draw`), `fw_events.h` (`vibe_on_init`, and `VIBE_EV_PARAM` in `on_event`). [Section 4](#4-the-two-flows) has the table |
@@ -432,11 +456,11 @@ calls what another page already had.
 | `perf_mode`, `PERF_STEPS`, `PERF_SOUNDS`, `PERF_MUTES`, `PERF_PATTERNS`, `PERF_COUNT` | `fw_state.h` | what the 16 pads are on the page. The order is the order of F1 to F4 |
 | `SOFT` rows 5 and 6, `soft_set`, `soft_caption` | `fw_state.h` | the captions: row 5 as they stand, row 6 with SHIFT held |
 | `song_keys`, `pattern_keys` | `fw_state.h` | `song_keys`: F1 is LOOP / SONG and F2 is UNDO (SEQ, SONG, AUTO). `pattern_keys`: LEFT / RIGHT are the pattern and A is the tempo (those three and PERFORM) |
-| `set_page`, `tab_key`, `arrow`, `encoder`, `bar_turn` | `fw_pages.h` | opening the page (REC lit: the pads are SOUNDS; standing and REC off: LOOP), K5's walk, LEFT / RIGHT, the encoders. `bar_turn` is B, the bar's length, for SONG and PERFORM |
+| `set_page`, `tab_key`, `arrow`, `encoder`, `bar_turn` | `fw_pages.h` | opening the page (REC lit: the pads are SOUNDS; standing and REC off: LOOP), K5's walk, LEFT / RIGHT (from 1.8.0 also A / B pressed), the encoders. `bar_turn` is B, the bar's length, for SONG and PERFORM |
 | `perform_mode` | `fw_softkeys.h` | sets `perf_mode`, lets go of a held step, sets every pad's light again |
 | `soft_perform` | `fw_softkeys.h` | F1 to F6 on the page, and with SHIFT |
 | `sound_clear` | `fw_softkeys.h` | CLEAR of the selected sound's steps: F4 on SEQ, SHIFT + F2 on PERFORM. It says which key is UNDO on the page that is open |
-| `perform_pad` | `fw_events.h` | a pad on the page, by `perf_mode`. `HELP_PERFORM` beside it: what HOME shows |
+| `perform_pad` | `fw_events.h` | a pad on the page, by `perf_mode`; `pad_job` calls it (the table of 1.8.0 below). `HELP_PERFORM` beside it: what HOME shows |
 | `draw_perform` | `fw_draw_pages.h` | the grid: a row a sound, a cell a step, the playhead |
 | `perform_value` | `fw_draw_pages.h` | one of the four values in the line under the grid; it gives the encoder its place for the mouse |
 | `perform_hint` | `fw_draw_pages.h` | the line that says what the pads are |
@@ -467,6 +491,49 @@ calls what another page already had.
 | `factory_reset` | `fw_events.h` | puts the quarter back. `HELP_SEQ`, `HELP_SONG`, `HELP_PERFORM` beside it name SHIFT + B |
 
 `tests/check-meter.mjs` holds what is proven: it says at its top what it sees and what it cannot.
+
+**The ways without pads (firmware 1.8.0), part by part.** A VIBE Box has no pads, no keys and no ENTER, LEFT, MENU
+or RIGHT. Nothing that a pad or a key did was changed: each job got a second way, on controls that did nothing
+before. The comment over `kit_other` in `fw_events.h` lists the ways.
+
+| Name | Part | What it is |
+|---|---|---|
+| `vibe_on_init` | `fw_events.h` | calls `vibe_extras_own(1)`: the six encoders pressed are the firmware's own buttons. Without it a host makes pads 1 – 4 of the first four and drops A and B |
+| `VB_PUSH_A`, `VB_PUSH_B` | `fw_events.h` | A and B pressed: `VB_X1 + 4` and `+ 5`. Encoders 1 – 4 pressed are `VB_X1` to `VB_X1 + 3` |
+| `pad_job` | `fw_events.h` | a pad on the page that is open: what stood in `on_event`'s pad case, now a function, so that a tap can call it too. It answers what a press began that only a release ends: 0 nothing, 1 a sound, 2 a sound and its note to the game |
+| `tap_slot`, `tap_note`, `tap_t` | `fw_state.h` | what a tap began and has not let go yet: the sound (-1: nothing waits), whether its note went out to the game, and when it began. Only one waits |
+| `pad_hands` | `fw_state.h` | the pads a hand holds and those a note from outside holds, a bit a pad |
+| `shift_kept` | `fw_state.h` | SHIFT is still held though the SDK said it was let go (its frame over F1 – F6, SHIFT + DATA turned: the value -1). While it is set, DATA pressed is not "without SHIFT" |
+| `tap_hold` | `fw_events.h` | notes that a tap began a sound: it waits for `tap_poll` |
+| `tap_release` | `fw_sequencer.h` | lets go what the tap began, and ends the note that went out for it, whatever page is open by then. `pad` and `pick` call it first when the tap's sound waits on their pad |
+| `tap_poll` | `fw_sequencer.h` | calls `tap_release` a fifth of a second after the tap (`0.2f * SR` frames). Called from every event (`on_event`, part 2) and every draw (`on_draw`, part 1) |
+| `hand_on`, `hand_holds` | `fw_events.h` | `hand_on` keeps `pad_hands`: `on_event` calls it for every pad and every note 36 – 51 from outside. `hand_holds`: is a sound held by a hand, such a note, or the stage's mouse (`stage_pad`)? Then a tap on it arms no release: whoever holds it lets it go |
+| `tap_pad` | `fw_events.h` | a pad pressed with no finger that will let it go: `pad_job` at 0.9, then `tap_hold` if it began something. It puts `held_pad` and `held_step` back as they were, so no key that follows writes a step's note |
+| `tap_pick` | `fw_events.h` | the same for `pick`: a sound heard and selected, not recorded |
+| `kit_other` | `fw_events.h` | the other kit, and OSC if no sound page is open: SHIFT + ENTER, SHIFT + DATA pressed, a finger on the kit's name |
+| `data_job` | `fw_events.h` | DATA pressed, a short press without SHIFT that FOCUS did not take. By page: SEQ the framed step (REC lit: `tap_pad` of the selected sound), AUTO a point on the framed step, SONG the pattern shown as a bar (`arr_edit`), PERFORM the selected sound's pad in SOUNDS and MUTES and nothing in STEPS and PATTERN, every other page `tap_pad` of the selected sound (MIX: its mute; else it plays and its note goes out) |
+| `push_job` | `fw_events.h` | encoders 1 – 4 pressed. SONG: 1 adds the pattern shown, 2 takes the last bar away, SHIFT + 2 clears all (`arr_edit`, which asks twice). MIX and PERFORM: 1 is the selected sound's mute, with SHIFT its solo. Every other one does nothing |
+| the layout: `CY`, `CH`, `PILL_`, `TILE_`, `STRIP_`, `PF_` | `fw_events.h` | the display's places in pixels (480 x 320) where a finger asks for them: a page's own room, the pill in the top line, the 16 tiles, the eight pattern fields, PERFORM's rows. The draw parts that follow draw at the same numbers (`fw_draw_parts.h`, `fw_draw_pages.h`), so a thing is moved here and both follow. `_X _Y` top left, `_W _H` size, `_PX _PY` the pitch |
+| `tile_at`, `tile_hit` | `fw_events.h` | where pad s has its tile (it stood in `fw_draw_parts.h` before), and the pad whose tile is at x, y; -1 between two tiles |
+| `touch_down` | `fw_events.h` | a finger on the display where FOCUS has nothing, in this order: the pill (the other kit; on SEQ to MASTER `mode_toggle`, LOOP / SONG), a pattern field on SEQ, AUTO, PERFORM (`pattern_pick`), a tile on SEQ, AUTO, SONG, MIX (`tap_pad`, so SHIFT counts as with the pad), a row of PERFORM (STEPS: on the steps that sound is selected and that step switched, any step of the pattern; on the name `tap_pick`. SOUNDS, MUTES: `tap_pad`. PATTERN: nothing) |
+| `on_event` | `fw_events.h` | part 3: a finger that comes down ends the tour and does nothing else. Part 4: `VIBE_EV_TOUCH` calls `touch_down` when the finger comes down and HOME's text is not shown; A / B pressed call `arrow` as LEFT / RIGHT; SHIFT + PLAY is `tour_start`; SHIFT + STOP while nothing runs is `factory_reset`, and a press less than a third of a second after the one before is none; DATA pressed is `data_job`; `VB_X1` to `+ 3` are `push_job` |
+| `factory_reset` | `fw_events.h` | unchanged: it asks, and a second call within three seconds does it. SHIFT + MENU and SHIFT + STOP both call it |
+| `HELP_…`, `footer`'s texts, `perform_hint` | `fw_events.h`, `fw_draw.h`, `fw_draw_pages.h` | each names the way without pads beside the pad's, where it fits: `PADS  TAP`, `PADS / TAP: …`, `A B pressed`, `1 2 PRESSED`. Two things are named nowhere on the display for want of room: the tap on a pattern field and the tap on LOOP / SONG. And `HELP_MIX`'s DATA row is MIX's: on MASTER, DATA pressed plays the selected sound |
+
+`tests/check-box.mjs` holds what is proven ([section 2](#the-firmware-and-its-checks) has its row). What 1.8.0 does
+not reach without pads or keys, and what to use there:
+
+| Not there | On a Box |
+|---|---|
+| hold a step's pad and play a key (the step's note by key) | the step's NOTE is encoder 2 on SEQ |
+| single steps on PERFORM without a touch | SEQ, or a tap |
+| SHIFT + pad as "hear and select" without a touch | DATA turned selects, DATA pressed plays (on the sound pages) |
+| the intensity in eighths on the pads, without a touch | a tap on tiles 9 – 16 on SONG; else encoder 3 on SONG and PERFORM |
+| a sound held for as long as its pad or a key is down | a note over MIDI: what DATA pressed or a tap began is let go after 0.2 seconds (`tap_poll`) |
+| melodies | notes over MIDI (on the VIBE, SHIFT + K1 – K6 play notes: the host's) |
+
+Untouched: - and + (the SDK's octave), ENTER alone (it has no job), SHIFT + ENTER / SHIFT + DATA pressed (the kit
+key), DATA held (FOCUS).
 
 The firmware's parts are included once, in a fixed order, and each uses what the parts before it define. That order
 is also the order of the code in the built `.wasm`. Moving a function between parts changes the binary, not what it
@@ -727,7 +794,7 @@ finds it.
      takes row 6 for F1 to F4 while SHIFT is held, and the grid's captions for F5 and F6. Raise the table's first
      size (`SOFT[7][6]`) with a new row.
    - Call `relabel()` when the captions change. For SHIFT that is already done where SHIFT is taken.
-4. Pads: the page's branch in `on_event`'s pad case. PERFORM's is one call, `perform_pad`, which has a `case` for
+4. Pads: the page's branch in `pad_job` (`fw_events.h`), which `on_event`'s pad case and a tap (`tap_pad`) both call. PERFORM's is one call, `perform_pad`, which has a `case` for
    each mode; each calls what the pads of another page call (`step_toggle`, `pad`, `pattern_pick`,
    `intensity_set`). REC pressed on the page calls `perform_mode(PERF_SOUNDS)`, in `on_event` and for the stage's
    REC button in `stage_event`. A pad let go must end what it began whatever the mode is by then.
@@ -770,10 +837,28 @@ finds it.
 
    The same holds for K1 and K4, and for anything else that walks: LEFT / RIGHT over the sound pages, F1 over the
    presets.
+10. **The way without pads** (firmware 1.8.0). A VIBE Box has no pads, no keys and no ENTER, LEFT, MENU or RIGHT,
+    so every job of the new page needs a way on what a Box has. Go through the page's pad jobs one by one:
+    - DATA pressed: the page's `case` in `data_job` (`fw_events.h`). The default is `tap_pad(sel)`, the selected
+      sound's pad. A job that begins a sound goes through `tap_pad` or `tap_pick`, never `pad_job` alone: a tap
+      has no release of its own.
+    - encoders 1 – 4 pressed: `push_job`, if the page has a job that is no pad under the cursor (SONG's bars, the
+      solo).
+    - a finger: the page's branch in `touch_down`. Tiles laid out as the pads are need only the page's name in its
+      tile line. Anything else gets its `#define`s in the layout section over it, and the `draw_…` function draws
+      at those names, not at numbers of its own.
+    - LEFT / RIGHT: `arrow` is A / B pressed too, so step 2 gave that already.
+    - HOME, the footer and the hint name the second way (step 5): `PADS  TAP`, `A B pressed`. A text that is too
+      wide for its row is cut without a word: measure it on a screenshot.
+    - `tests/check-box.mjs`: a block for the page, with only the controls a Box has, and beside it a second device
+      that does the same with pads; the two songs must be the same. Use nothing from `BUTTON` there that a Box
+      lacks (ENTER, LEFT, MENU, RIGHT) but on that second device.
+    - If a job stays out of reach, say so where the others are listed ([section 3](#3-reading-order), the table
+      "Not there"), and in the manual.
 
 ### Add an engine
 
-A sixth engine changes no format by itself: the engine is one byte of the patch. But **a device up to 1.7.2 refuses
+A sixth engine changes no format by itself: the engine is one byte of the patch. But **a device up to 1.8.0 refuses
 engine 5** (`sfx_patch_unpack`), so a sound that uses it cannot go to an older firmware.
 
 1. `core/sfx_core.h`, section 2: the entry in `sfx_engine` before `SFX_ENGINE_COUNT`, and what its knobs A and B do
@@ -1053,19 +1138,22 @@ Then:
 5. `tests/check-identity.mjs`: the hex string of the whole answer names the version's three bytes. Same in
    `tests/dotnet/IdentityTests.cs`.
 6. `sh build.sh`. The line to look for is
-   `ok    the firmware's defines (1.7.2) and firmware.json ("1.7.2") say the same version`, and `vibe-check`'s
-   `Manifest    SFX FORGE 1.7.2`. Then 26 lines `PASSED`. Write down the new hash (section 2): it is another one
+   `ok    the firmware's defines (1.8.0) and firmware.json ("1.8.0") say the same version`, and `vibe-check`'s
+   `Manifest    SFX FORGE 1.8.0`. Then 27 lines `PASSED`. Write down the new hash (section 2): it is another one
    with every version, because the version is in the code.
 7. `dotnet run -c Release --project tests/dotnet -- .`, and the Unity tests. (With 1.7.1 and with 1.7.2 the
-   .NET run was made, on 25 Nov 2026: `PASSED`, 205 `ok` lines. The Unity tests were not.)
+   .NET run was made, on 25 Nov 2026: `PASSED`, 205 `ok` lines. The Unity tests were not. With 1.8.0 the .NET run
+   was made on 22 Dec 2026, on the build before its last two small changes: `PASSED`, 205 `ok` lines. The Unity
+   tests were not.)
 8. If pages or sound changed: the screenshots and figures (`docs/shots.mjs`, `docs/figures.py`) and the two device
    videos (`docs/video/make_videos.py`). If a K key got another page: step 9 of the page recipe first.
 9. Say what was run with the new version and what was not. A test made with the version before (the link tests,
    the Unity runs) keeps its version in the documents until it is run again. 1.7.1 is the example: its build,
    its 25 lines and `tests/dotnet` were run, and the link tests, the Unity runs and the videos still say 1.7.0.
-   The same holds for 1.7.2, with its 26 lines.
+   The same holds for 1.7.2, with its 26 lines, and for 1.8.0, with its 27: what a person did in the Playground
+   and in the plugin was done with 1.7.2 and says 1.7.2.
 10. A version that is released (a GitHub release, as `v1.7.0` on 25 Nov 2026) is closed: the next change to the
-    code gets the next number, as the mixer got 1.7.1 and the hardening 1.7.2.
+    code gets the next number, as the mixer got 1.7.1, the hardening 1.7.2 and the ways without pads 1.8.0.
 
 The Unity package has its own version: `VERSION` and `RELEASED` in `tools/make_unity_package.py`. The
 `package.json` in this repository (0.1.0, `com.catsplat.sfxforge`) is the source's and is rewritten by the script.
@@ -1127,6 +1215,7 @@ version they name are prose in the script. Update them when a count or the versi
 | change the factory sounds or song without regenerating the song files | the game's demo song is the device's | `check-song-export.mjs`, byte for byte against `DemoSong.bytes` |
 | put a job on SHIFT + K1 – K6 or SHIFT + RETURN | on the VIBE those are the VIBE's (they play notes; SDK 28) and never reach a firmware | nothing can: the hosts pass them through. `check-grid-keys.mjs` checks that SHIFT + K1 is K1 and nothing more |
 | put a job on SHIFT + DATA turned, or ENTER held | the SDK's FOCUS uses them | `check-grid-keys.mjs`: the kit key in every FOCUS state |
+| leave a job without a way that needs no pads, keys, ENTER, LEFT, MENU or RIGHT: every job has a way without them | the VIBE Box has none of them | `tests/check-box.mjs`. The jobs that have none are named in [section 3](#3-reading-order), the table "Not there": add to it, never in silence |
 | let the firmware's two versions differ | the identity would lie | `check-identity.mjs`, its first line |
 | leave a machine path or an e-mail address in a tracked file | the repository and the package are public | `build.sh` strips the `.wasm`. `make_unity_package.py` checks the package. For this repository's own files: nothing. Look before you commit |
 | edit `.tools/`, or the generated package by hand | the next run overwrites it | nothing |
@@ -1202,9 +1291,25 @@ In C# and the scripts:
 
 ### Never tested
 
-- **The hardware and the plugin.** Everything ran in the SDK's `wasmtest`, on `tests/host.mjs`, on the stress
-  tests' own hosts, or in the SDK's emulator. Nobody has held a VIBE with this firmware, and nobody has run 1.7.2
-  in the plugin, in a DAW or in the Playground.
+- **The hardware.** Nobody has held a VIBE FM or a VIBE Box with this firmware. The checks run in the SDK's
+  `wasmtest`, on `tests/host.mjs` and on the stress tests' own hosts.
+- **1.8.0 in any host a person plays.** Firmware 1.8.0 (22 Dec 2026) was not yet run in the Playground, on the
+  SDK's emulator page or in the plugin by a person. 1.7.2 was: its maker played it in the Playground many times,
+  and it ran once in the VIBE FM plugin 0.9.1 in REAPER 7.41 on 22 Dec 2026. Those say 1.7.2 until they are done
+  again.
+- **The VIBE Box, and the ways without pads** (firmware 1.8.0). `tests/check-box.mjs` plays the built firmware on
+  `tests/host.mjs` with only the controls a Box has. No Box was there. How a host delivers an encoder's push, a
+  tap (a tap inside a knob's column arrives when the finger lifts) and the zones it keeps for itself is read from
+  the SDK's documents (`HARDWARE.md`, `UI-GUIDE.md`, its README's "Touch"), not seen. The SDK's own emulator page
+  has no encoder pushes at all (only DATA can be pressed there); its web player has them (a click on a knob).
+  Nobody has pressed an encoder or tapped the display by hand, and nobody has read the new rows of HOME, the
+  footers and the hints on a device; no check reads them. Known and left: a tap on a sound that a hand holds plays it again and sends a second
+  note-on (only the early release is kept back); a pad or a note from outside whose release never comes keeps its
+  bit in `pad_hands`, and taps on that sound are then not let go until it comes.
+- **The formatters on the code of 1.8.0.** `clang-format` and Prettier were not run on it
+  ([The formatters](#the-formatters)): a later run may move lines of `fw_events.h` and `tests/check-box.mjs`.
+- **The videos and the Unity tests after 1.8.0.** The videos show 1.7.x and the pads, and were not made again.
+  The Unity tests were not run with 1.8.0.
 - **The MIDI torture tool** (`tests/midi-torture`, firmware 1.7.2). It was built and it listed the ports. It has
   never sent a byte to a port, and the plugin was never under it. So the plugin's own MIDI input and its queue
   into the firmware, under load, are untested: no other test reaches them.
@@ -1230,7 +1335,7 @@ In C# and the scripts:
     rest is read from the code.
 - **The mixer with a real host** (firmware 1.7.1). `tests/check-mixer.mjs` drives the SDK's own host functions in
   the `.wasm` (`vibe_wasm_param_set`, `_value`, `_changed`) through `tests/host.mjs`. Nobody has tried the mixer
-  with a real mixer controller or in the Playground. In the VIBE FM plugin in REAPER the 71 parameters were listed and Volume, a pan and the selected sound were set from the DAW, once, on 22 Dec 2026; no fader was automated and no mute or solo was set there. So nobody has seen a
+  with a real mixer controller or in the Playground. In the VIBE FM plugin in REAPER, with firmware 1.7.2, the 71 parameters were listed and Volume, a pan and the selected sound were set from the DAW, once, on 22 Dec 2026; no fader was automated and no mute or solo was set there. So nobody has seen a
   controller's faders and lights follow the MIX page, recorded or played a DAW's automation of a fader, or looked
   at the 71 parameters and their groups in a host's list. Also unchecked: a song from a game and DEMO as causes of
   a report (the check tries the encoders, the pads, DATA, ALL ON, NEW and UNDO; the rest is read from the code),
@@ -1250,10 +1355,10 @@ In C# and the scripts:
   same, and nothing in the code changed.) The recorded
   session passed on 23 Nov 2026 with the build of that day (`4e59a51f…`, before the beat) and was not run again:
   the link video is that recording. PERFORM was not open in any of them, and the beat was a quarter. 1.7.0
-  changed no message; its identity says 1.7.0. 1.7.1 (`f6469a36…`) and the build as it is now, 1.7.2
-  (`e0689675…`), were never on the link: not against the emulator, not in a Unity run, not in a video. Neither
-  changed a SysEx message, and the identity of now says 1.7.2 (`check-identity.mjs` reads that from the built
-  firmware).
+  changed no message; its identity says 1.7.0. 1.7.1 (`f6469a36…`), 1.7.2 (`e0689675…`) and the build as it is
+  now, 1.8.0 (`81830d95…`), were never on the link: not against the emulator, not in a Unity run, not in a video.
+  None of them changed a SysEx message, and the identity of now says 1.8.0 (`check-identity.mjs` reads that from
+  the built firmware).
 - **Two real flows inside the plugin.** `song_way.h` was run on two threads, and with 1.7.2 the whole firmware in
   a native build (`tests/stress-flows.sh`), which found nothing. That run has no thread sanitizer: it sees a race
   only by the harm it does. So the queue and the `volatile` values are still correct by reading. The `.wasm`
@@ -1275,8 +1380,11 @@ In C# and the scripts:
   it for one thing: with the frame on F1 – F6, SHIFT + ENTER is SHIFT + that key and not the kit key. If an SDK
   update changes the number, the kit changes there instead. `tests/check-grid-keys.mjs` watches exactly this case:
   if it fails after an SDK update, look here first.
-- **The SDK moves.** The firmware's comments already describe SDK 28 (SHIFT + K1 – K6). Build with
-  `VIBE_SDK=…` against a new checkout before you replace the one in `.tools`, and compare the 26 lines.
+- **The SDK moves.** Firmware 1.8.0 was built and checked with SDK 31 (upstream commit `bf4b58f` of 16 Dec 2026);
+  1.7.2 with SDK 27 and SDK 28. The firmware's comments describe what came with SDK 28 (SHIFT + K1 – K6), and
+  1.8.0 leans on three things of the SDK that no check here can see on a real host: `vibe_extras_own`, the six
+  encoders' pushes as `VB_X1` and on, and `VIBE_EV_TOUCH` with its place as `y * 512 + x`. Build with
+  `VIBE_SDK=…` against a new checkout before you replace the one in `.tools`, and compare the 27 lines.
 - **One SysEx a block.** Anything sent out of turn is lost without an error. Everything goes through `out_pump`.
 - **A full queue drops the message** (`send`, `QN` 64). A burst of more than 64 notes and edits between two blocks
   loses the rest.

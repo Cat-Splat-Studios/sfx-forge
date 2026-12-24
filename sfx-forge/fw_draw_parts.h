@@ -2,8 +2,9 @@
  *
  * Holds:  the colours; a value as text (param_name, param_text, time_text, note_text, percent); layer_on;
  *         the pieces: arc, dial (an encoder's ring), hud (a value in a corner of a picture), row (a value in the
- *         column beside the tiles), footer, tile_at (where a pad's tile is), scope.
- * Needs:  fw_state.h, the SDK's drawing (vibe_gfx.h: vg_...), core/sfx_core.h (the values of a sound).
+ *         column beside the tiles), footer, scope.
+ * Needs:  fw_state.h, the SDK's drawing (vibe_gfx.h: vg_...), core/sfx_core.h (the values of a sound), fw_events.h
+ *         (the layout a finger asks for too: CY, CH, tile_at - where a pad's tile is).
  * Read:   the display is 480 x 320 pixels; every vg_... call draws into it at once (on_draw, fw_draw.h, starts each
  *         frame with vg_clear). The numbers in the drawing code are pixels. The Unity package's inspectors copy this
  *         look (unity/com.catsplat.sfxforge/Editor/UI): the colours and the texts of param_name / param_text are
@@ -181,9 +182,8 @@ static void arc(float cx, float cy, float r, float a0, float a1, float w, uint32
      you turn is written large across the middle for a moment;
      the 16 PADS as tiles, laid out as the pads are, with the four values in a column beside them (SEQ, SONG, AUTO,
      MIX).
-   The display is 480 x 320: the top line, the line that says where you are, the page's own room, F1-F6. */
-#define CY 58  /* a page's own room: from here … */
-#define CH 228 /* … this high, down to the soft keys */
+   The display is 480 x 320: the top line, the line that says where you are, the page's own room, F1-F6.
+   (The page's own room, CY and CH, and the tiles' places, tile_at, are in fw_events.h: a finger asks for them.) */
 
 /* where each encoder's value is drawn: x, y, width, height (for FOCUS and the mouse; width 0: it has none) */
 static int16_t enc_rect[4][4];
@@ -262,12 +262,6 @@ static void row(int i, const char *name, const char *value, float bar, int centr
 static void footer(const char *a, uint32_t rgb, const char *b) {
   vg_text(a, 262, CY + 191, VG_BOLD, rgb, VG_LEFT);
   vg_text(b, 262, CY + 209, VG_SMALL, DIM, VG_LEFT);
-}
-
-/* the tile of pad s: 55 x 54 */
-static void tile_at(int s, int *x, int *y) {
-  *x = 12 + (s % 4) * 59;
-  *y = CY + (s / 4) * 58;
 }
 
 /* what sounds now: the audio's last SCOPE columns (fw_audio.h), the oldest on the left */

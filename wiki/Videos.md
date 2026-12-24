@@ -42,6 +42,8 @@ All five in this order take under thirteen minutes.
   of them: [What Is Tested](What-Is-Tested).
 - **A video shows the version it was made from.** A video made before a page existed does not show it. The link
   video is one recorded session, made with the firmware 1.7.0 build of 23 Nov 2026, before the beat was added.
+  No video was made again for firmware 1.8.0: the device videos show firmware 1.7.x and the pads, not the ways
+  without pads.
 - **The device you see is drawn by the VIBE FM SDK's emulator** (Apache-2.0), in the two device videos and in the
   link video.
 - **The licence in the last caption.** The two device videos and the two Unity videos end with "Open source,

@@ -1,4 +1,4 @@
-/* fw_tour.h – the tour (MENU): SFX FORGE shows by itself what it can do. A part of sfx-forge.c.
+/* fw_tour.h – the tour (MENU, or SHIFT + PLAY): SFX FORGE shows by itself what it can do. A part of sfx-forge.c.
  *
  * Holds:  the script (TOUR: what happens at which second), tour_start, tour_end, tour_pump (which runs the script).
  * Needs:  fw_state.h (tour_...), fw_audio.h (send), fw_edit.h, fw_sequencer.h (pad, seq_play, pattern_pick,
@@ -73,7 +73,7 @@ static const tour_step TOUR[] = {
   { 10.9f, T_RESTORE, 0, 0, 0, 0 },
 
   /* the MUSIC kit: pad 8 (FM KEYS) plays a tune */
-  { 11.2f, T_SAY, 0, 0, "INSTRUMENTS", "the MUSIC kit: 16 more, played on the keys" },
+  { 11.2f, T_SAY, 0, 0, "INSTRUMENTS", "the MUSIC kit: 16 more, played as instruments" },
   { 11.2f, T_KIT, KIT_MUSIC, 0, 0, 0 }, { 11.2f, T_SELECT, 7, 0, 0, 0 },
   { 11.4f, T_NOTE, 69, 0, 0, 0 }, { 11.65f, T_NOTE, 72, 0, 0, 0 }, { 11.9f, T_NOTE, 76, 0, 0, 0 },
   { 12.15f, T_NOTE, 81, 0, 0, 0 },
@@ -150,7 +150,7 @@ static void tour_end(void) {
   mode_set(tour_mode0);
 }
 
-/* MENU: the tour starts - or, running, ends. What it will put back is noted first */
+/* MENU, or SHIFT + PLAY: the tour starts - or, running, ends. What it will put back is noted first */
 static void tour_start(void) {
   if (tour_on) {
     tour_end();

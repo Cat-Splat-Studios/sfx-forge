@@ -17,6 +17,22 @@ flowchart LR
 No. The firmware runs in the VIBE FM Playground, a web page: [Device Quick Start](Device-Quick-Start). SFX FORGE
 has in fact not been run on the hardware yet: [What Is Tested](What-Is-Tested).
 
+### Does it work on a VIBE Box?
+
+Yes, by design, from firmware 1.8.0 (22 Dec 2026). Nobody has tried it on one. A VIBE Box has no pads, no keys, no
+ENTER and no LEFT / MENU / RIGHT, so every job that needed one of them has a second way. How, in three lines:
+
+- **DATA pressed** is the pad under the cursor: the selected sound plays. On SEQ it is the framed step, on AUTO a
+  point, on MIX the mute, on SONG it adds the pattern shown as a bar.
+- **A pressed and B pressed** are LEFT and RIGHT. **SHIFT + PLAY** is the tour. **SHIFT + STOP**, twice while nothing
+  plays, is the factory reset.
+- **A tap on the display** is the pad of the tile or row under the finger. The eight small pattern fields choose a
+  pattern, and the pill in the top line is the other kit, or LOOP / SONG on the song's pages.
+
+Nothing a pad or a key did changed. A few things still need pads or keys, a step's note by key among them: the
+list, and what was checked, is on [What Is Tested](What-Is-Tested#without-pads-the-vibe-box). HOME shows each
+page's own controls on the device.
+
 ### Can I use the Unity package without the device?
 
 Yes. Presets, players, variation sets, baking, the sound design tools and the demo song all work on their own. You
@@ -170,11 +186,14 @@ decides.
 
 ### How finished is it?
 
-Version 1.0. The firmware in this repository is 1.7.2; the last one released is 1.7.1 (25 Nov 2026). 1.7.2 is
-1.7.1 made hard against a host that sends what it should not: no feature is new. The firmware passes its scripted
-tests; the Unity suites and the link tests were last run with 1.7.0. It has not been run on the hardware. In the VIBE FM plugin it was run once, in REAPER, on 22 Dec 2026: it loaded,
-played, followed the tempo and came back after a save. Nobody has listened to the newest features. The whole list is on
-[What Is Tested](What-Is-Tested).
+Version 1.0. The firmware in this repository is 1.8.0 (22 Dec 2026); the last one released is 1.7.2 (25 Nov 2026).
+1.8.0 is 1.7.2 with a second way to every job that needed a pad, a key, ENTER, LEFT, MENU or RIGHT, for a VIBE Box:
+nothing a pad or a key did changed, and no format. The firmware passes its scripted tests (1.8.0, 22 Dec 2026); the
+Unity suites and the link tests were last run with 1.7.0. It has not been run on the hardware, neither a VIBE FM nor
+a VIBE Box. No person has run 1.8.0 in the Playground, the emulator page or the plugin yet. 1.7.2 was run there: its
+maker played it in the Playground many times, and in the VIBE FM plugin it was run once, in REAPER, on 22 Dec 2026:
+it loaded, played, followed the tempo and came back after a save. Nobody has listened to the newest features. The
+whole list is on [What Is Tested](What-Is-Tested).
 
 ### Do the device and the package have to be the same version?
 

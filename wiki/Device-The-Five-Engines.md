@@ -42,13 +42,15 @@ is the whole sound.
 | ![The TONE page of STRINGS](img/dv-engine-wavetable.png) |
 
 The first four are sounds of the SFX kit (pads 1, 5, 9 and 13). STRINGS is pad 16 of the MUSIC kit: press
-SHIFT + ENTER for that kit.
+SHIFT + ENTER for that kit (without ENTER: SHIFT + DATA pressed, or tap the kit's name in the top line of a sound
+page).
 
 ## Try this
 
-1. Hit a pad and press **K1** until the second line says `SOUND   TONE`: once from the OSC page, twice from any
-   page of another key.
-2. Turn **encoder 1** and **encoder 2** and hit the pad again after each turn. The white wave redraws as you turn.
+1. Hit a pad (without pads: turn **DATA** to a sound and press it) and press **K1** until the second line says
+   `SOUND   TONE`: once from the OSC page, twice from any page of another key.
+2. Turn **encoder 1** and **encoder 2** and hit the pad again (or press DATA) after each turn. The white wave
+   redraws as you turn.
 3. Press **K1** until `SOUND   OSC` and turn **encoder 1**, ENGINE. The same knob positions, another engine: the
    names of A and B on the TONE page change with it.
 

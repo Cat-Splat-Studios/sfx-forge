@@ -3,7 +3,10 @@
 Load SFX FORGE and hear what it does, in about five minutes. You need nothing but the firmware file and a browser.
 
 "The device" in this wiki is the firmware as a player meets it: in the VIBE FM Playground (a web page), in the VIBE FM
-plugin, or on the VIBE FM itself. What has been tried where is on [What Is Tested](What-Is-Tested).
+plugin, on the VIBE FM itself, or on a VIBE Box. What has been tried where is on [What Is Tested](What-Is-Tested).
+
+A VIBE Box has no pads and no MENU key. From firmware 1.8.0 each step below has a line "Without pads" where it
+needs one; the whole map is on [Device Cheat Sheet](Device-Cheat-Sheet#on-a-vibe-box).
 
 ```mermaid
 flowchart LR
@@ -38,6 +41,8 @@ that plays the song.
 3. Press any key (but SHIFT) or any pad to end it. That press does nothing else, and everything the tour changed
    is put back.
 
+Without pads: **SHIFT + PLAY** starts the tour, and any button but SHIFT, or a finger on the display, ends it.
+
 ![The tour's first caption](img/dv-tour.png)
 
 The picture is the tour about a second after MENU: the caption at the bottom says what you hear, the top line its
@@ -51,6 +56,9 @@ title. The line over the caption grows as the tour goes on.
 3. Press **F2 MUTATE** a few times. Each press moves the sound's values a little, and you hear the new sound at
    once. The top line says `MUTATED`.
 4. Press **F3 UNDO** to take the last press back.
+
+Without pads: turn **DATA** to choose a sound and press DATA to hear it. LASER has a 9 in the square before its
+name.
 
 ![The LASER on the first sound page](img/t-sfx-1.png)
 
@@ -77,6 +85,9 @@ That is what makes it game music: a game sends this one number. More:
 4. Press **F3 MUTES** and hit a pad to mute its sound: pad 7 is the FM BASS. Hit it again to bring it back.
 5. Press **STOP**.
 
+Without pads: in step 4 tap the sound's row on the display, or turn DATA to FM BASS and press DATA (encoder 1
+pressed does the same).
+
 ![The PERFORM page while pattern A repeats](img/dv-layers-100.png)
 
 More: [Device Perform](Device-Perform).
@@ -87,8 +98,8 @@ More: [Device Perform](Device-Perform).
 |---|---|
 | what every control does on the page that is open | **HOME** (HOME or RETURN closes it) |
 | back to the first sound page | **RETURN** (while HOME is open it only closes HOME) |
-| the tour again | **MENU** |
-| everything as it came from the factory | **SHIFT + MENU**, twice within three seconds. It asks first: `AGAIN: FACTORY RESET`. What you saved is gone then |
+| the tour again | **MENU**, or **SHIFT + PLAY** |
+| everything as it came from the factory | **SHIFT + MENU**, twice within three seconds. It asks first: `AGAIN: FACTORY RESET`. What you saved is gone then. Without MENU: **SHIFT + STOP** while nothing plays, twice in the same way |
 
 ![HOME on a sound page](img/dv-home-sound.png)
 

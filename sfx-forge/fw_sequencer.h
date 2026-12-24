@@ -1,7 +1,8 @@
 /* fw_sequencer.h – playing, recording and editing the song's patterns. A part of sfx-forge.c.
  *
  * Holds, in this order:
- *   playing      record (a hit lands on a step), pad (a pad played), mode_set / mode_toggle (LOOP or SONG)
+ *   playing      record (a hit lands on a step), tap_release / tap_poll (a tap's sound is let go), pad (a pad
+ *                played), mode_set / mode_toggle (LOOP or SONG)
  *   the view     view_win (which 16 steps the pads show), follow_end, cur_sync (the cursor after a grid change)
  *   transport    seq_play (PLAY, STOP), seq_rec (REC), pattern_pick / pattern_step / pattern_home
  *   polling      seq_poll: what the audio did since the last look - and F4 ERASE as the bar passes
@@ -58,11 +59,35 @@ static void record(int slot, int note, float vel) {
   p->vel[slot][st] = (uint8_t)(vel > 0.0f ? (int)vd_clamp(vel * 7.99f, 0.0f, 7.0f) : SFX_VEL_DEFAULT);
 }
 
+/* The sound a tap began is let go, and the note that went out to the game for it ends: exactly what the tap began,
+   whatever page is open by now (tap_slot, fw_state.h; the taps themselves are in fw_events.h). */
+static void tap_release(void) {
+  if (tap_slot < 0) {
+    return;
+  }
+  send(M_RELEASE, tap_slot, tap_slot, 0, 0);
+  if (tap_note) {
+    vibe_midi_send(0x80, (uint8_t)(NOTE_PADS + tap_slot), 0);
+  }
+  tap_slot = -1;
+}
+
+/* from every draw and every event: a tap's sound is let go a fifth of a second after it began */
+static void tap_poll(void) {
+  if (tap_slot >= 0 && vibe_frames() - tap_t > (uint64_t)(0.2f * SR)) {
+    tap_release();
+  }
+}
+
 /* a pad is played (or let go): it sounds, it is the selected sound, and - REC while it runs - it is recorded */
 static void pad(int slot, int down, float vel) {
   if (!down) {
     send(M_RELEASE, slot, slot, 0, 0);
     return;
+  }
+  /* (a tap's sound still waits on this pad: it is let go first, so that its release does not end this one) */
+  if (slot == tap_slot) {
+    tap_release();
   }
   sel = slot;
   send(M_TRIGGER, slot, slot, vel > 0.0f ? vel : 0.8f, 0);

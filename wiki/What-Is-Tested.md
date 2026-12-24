@@ -11,7 +11,7 @@ flowchart LR
   code["the code"]
   scripts["checked by scripts<br/>on the built firmware and the DLL"]
   emu["the link, against the SDK's emulator<br/>over a virtual MIDI cable"]
-  hw["the hardware"]
+  hw["the hardware:<br/>a VIBE FM, a VIBE Box"]
   plugin["the VIBE FM plugin"]
   surface["a mixer controller or a DAW<br/>on the mixer's parameters"]
   ears["by ear, by eye, by hand"]
@@ -19,41 +19,54 @@ flowchart LR
   code -->|"done"| scripts
   code -->|"done, songs of sixteenths only"| emu
   code -.->|"never"| hw
-  code -.->|"never"| plugin
+  code -->|"once, firmware 1.7.2"| plugin
   code -.->|"never"| surface
   code -.->|"never, for the newest features"| ears
   code -.->|"never"| other
 ```
 
-- **Tested by scripts:** the firmware (`vibe-check`, 24 checks, a short fuzz run), the Unity package's core (205 checks),
+- **Tested by scripts:** the firmware (`vibe-check`, 25 checks, a short fuzz run), the Unity package's core (205 checks),
   its editor UI (171 EditMode tests), the showcase (32 editor checks, 41 PlayMode tests).
+- **Without pads, by a script** (firmware 1.8.0): one of the 25 checks plays the firmware with only the controls a
+  VIBE Box has. No Box was there: [Without pads: the VIBE Box](#without-pads-the-vibe-box).
 - **Stressed by scripts** (firmware 1.7.2): a fuzzer as a wrong host on the built firmware, and the whole firmware on
   two threads as a native build. Not under the real plugin: [Hard and wrong use](#hard-and-wrong-use).
 - **Tested against the emulator:** the link, with songs whose patterns all have 16 steps.
 - **Once, in the VIBE FM plugin:** 0.9.1 (VST3) in REAPER 7.41 on Windows, 22 Dec 2026. Firmware 1.7.2 loaded, played
   notes from the DAW, followed the DAW's tempo and came back with its song after a save. The sound was measured, not heard.
-- **Never:** the hardware, any platform but Windows x64, any Unity but 6000.3.8f1. Nobody has
+- **In the Playground:** its maker played firmware 1.7.2 there many times.
+- **Not yet, with firmware 1.8.0:** no person has run it in the Playground, the emulator page or the plugin.
+- **Never:** the hardware (a VIBE FM or a VIBE Box), any platform but Windows x64, any Unity but 6000.3.8f1. Nobody has
   listened to the newest features (PERFORM, the beat) or played them by hand. Nobody has worked the mixer from a
-  mixer controller or a DAW (firmware 1.7.1).
+  mixer controller; from a DAW only Volume, a pan and the selected sound were set, once (the plugin run above).
 
 ## The numbers, as last run
 
-`sh build.sh` was run on 25 Nov 2026 with firmware 1.7.2, the firmware as it is now: 1.7.1 made hard against a host
-that sends what it should not ([Hard and wrong use](#hard-and-wrong-use)). 1.7.2 is released (25 Nov 2026). It was
-run with the SDK in `.tools` (SDK 27) and with a newer one (SDK 28), with the same result; the built `.wasm` was the
-same file both times (285292 bytes). `tests/dotnet` was run the same day with 1.7.2: its identity checks expect the
-identity of 1.7.2. The other three rows are as the reference documents record their last run, made with firmware
-1.7.0 (with PERFORM and the beat): they were not run again with 1.7.1 or 1.7.2. The package's code did not change
-with either. The link runs have their dates further down.
+`sh build.sh` was run on 22 Dec 2026 with firmware 1.8.0, the firmware as it is now: 1.7.2 with a second way to
+every job that needed a pad, a key, ENTER, LEFT, MENU or RIGHT
+([Without pads: the VIBE Box](#without-pads-the-vibe-box)). It was built with the VIBE FM SDK 31 (the SDK's commit
+`bf4b58f` of 16 Dec 2026) and Zig 0.13.0: `build/sfx-forge.wasm` is 288491 bytes, sha256
+`81830d95f46f83d3765261b262b1244a62879a3dbfeab42705a1b9857de8d9f5`. A build of 1.8.0 with SDK 27 passed every check
+too, before the last two small changes to the source (it is another file, as another SDK gives); the final source
+was built and checked with SDK 31 only. Every scene's `audio.wav` and `midi.json` that was there before (26 files)
+is byte for byte what the source of 1.7.2 gives with the same SDK and Zig. `tests/dotnet` was run the same day, on
+the build before those two changes, which touch nothing it reads: its identity checks expect the identity of 1.8.0.
+
+Firmware 1.7.2 is the last one released (25 Nov 2026). It was run with SDK 27 and with SDK 28, with the same
+result; the built `.wasm` was the same file both times (285292 bytes).
+
+The other three rows are as the reference documents record their last run, made with firmware 1.7.0 (with PERFORM
+and the beat): they were not run again with 1.7.1, 1.7.2 or 1.8.0. The package's code did not change with any of
+them. The link runs have their dates further down.
 
 | Suite | Result | What it runs on |
 |---|---|---|
-| `sh build.sh` | 26 lines `PASSED`, none failing: `vibe-check`, 24 checks and the short fuzz run. 274 `ok` lines (1.7.1 had 266; the 8 new are the fuzz run's seeds) | the built `.wasm`, in the SDK's `wasmtest` and on `tests/host.mjs` |
-| `tests/dotnet` | 205 checks, all passing (25 Nov 2026, with 1.7.2) | `Runtime/Core` and the package's own `sfxforge.dll`, without Unity |
+| `sh build.sh` | 27 lines `PASSED`, none failing: `vibe-check`, 25 checks and the short fuzz run. 398 `ok` lines (1.7.2 had 26 lines and 274; the new line is `box PASSED`, and its check has the 124 new `ok` lines) | the built `.wasm`, in the SDK's `wasmtest` and on `tests/host.mjs` |
+| `tests/dotnet` | 205 checks, all passing (22 Dec 2026, with 1.8.0) | `Runtime/Core` and the package's own `sfxforge.dll`, without Unity |
 | `tests/unity-inspectors` | 171 of 171 EditMode tests | Unity 6000.3.8f1, Windows x64 |
 | the showcase's `Verify` | 32 editor checks | the demo project, headless, on a copy |
 | PlayMode | 41 tests: 26 passed, 15 skipped | the same. The skipped ones need a device or the emulator, or record, and run only when asked for by name |
-| the stress tests, run long | all passed; the runs are under [Hard and wrong use](#hard-and-wrong-use) | the built `.wasm` on Node; a native build of the firmware on Windows |
+| the stress tests, run long | all passed, with 1.7.2; two were run again with 1.8.0, short. The runs are under [Hard and wrong use](#hard-and-wrong-use) | the built `.wasm` on Node; a native build of the firmware on Windows |
 
 Commands and how to read the output: [Running The Tests](Running-The-Tests).
 
@@ -78,15 +91,64 @@ the real Inspector or the real windows, opened their menus, or typed into a fiel
 
 | Feature | Checked by | Not done |
 |---|---|---|
-| **the mixer as the host's parameters** (firmware 1.7.1) | `tests/check-mixer.mjs`, on `tests/host.mjs`: it reads the list of 71 parameters, sets levels, pans, mutes, solos and the selected sound with the SDK's own host functions (`vibe_wasm_param_set`, `_value`, `_changed`), presses MIX's keys and reads what the host is told, and reads from the samples that the song is silent when every sound is muted from the host. It also sets values that are no number, and runs the tour with `mix_select` from the host and DATA turned: every sound is as it was after it (27 `ok` lines) | nobody has tried it with a real mixer controller, in the VIBE FM plugin, in a DAW or in the Playground. The check does not see a controller's faders and lights, or how a host lists the parameters. That a fader moved by an automation lane is not reported is read from the code |
+| **everything without pads and keys, for a VIBE Box** (firmware 1.8.0) | `tests/check-box.mjs`, on `tests/host.mjs`, with no scene: it plays the built firmware with only the controls a Box has, and proves each new way. Where pads do the same job, a second device does it with pads, and the song both send must be the same byte for byte (124 `ok` lines) | no VIBE Box and no VIBE FM. No person has run 1.8.0 in any host. The check does not see the display's texts (HOME's tables, the hints) or the zones a real host keeps for itself (the soft keys' strip, a drag in a knob's column). The whole list: [Without pads: the VIBE Box](#without-pads-the-vibe-box) |
+| **the mixer as the host's parameters** (firmware 1.7.1) | `tests/check-mixer.mjs`, on `tests/host.mjs`: it reads the list of 71 parameters, sets levels, pans, mutes, solos and the selected sound with the SDK's own host functions (`vibe_wasm_param_set`, `_value`, `_changed`), presses MIX's keys and reads what the host is told, and reads from the samples that the song is silent when every sound is muted from the host. It also sets values that are no number, and runs the tour with `mix_select` from the host and DATA turned: every sound is as it was after it (27 `ok` lines) | nobody has tried it with a real mixer controller or in the Playground. In the VIBE FM plugin in REAPER, with firmware 1.7.2, the 71 parameters were listed and Volume, a pan and the selected sound were set from the DAW, once, on 22 Dec 2026; no fader was automated and no mute or solo was set there. The check does not see a controller's faders and lights, or how a host lists the parameters. That a fader moved by an automation lane is not reported is read from the code |
 | **PERFORM** (firmware 1.7.0) | `tests/check-perform.mjs`: it presses the page's keys on the built firmware and reads the song and the sound (26 `ok` lines) | nobody has played the page, looked at it while it plays, or listened to it. The check does not see the display, the stage's REC button, or solo |
 | **the beat and the time signature** (firmware 1.7.0) | `tests/check-meter.mjs`: what FILL writes, where the click falls, that the song's bytes stay as they were, what SAVE stores (21 `ok` lines) | nobody has listened to the click at any beat, turned SHIFT + B by hand, or read the words (`BAR 6/8`, `BEAT 3/8: BAR 6/8`). Not tried: swing with a beat of three sixteenths, a bar that is not a whole number of beats, SHIFT + B on SONG, and that DEMO, a song from a game and UNDO leave the beat |
 | **a finer grid** (firmware 1.6.0) | the firmware's grid checks; `tests/dotnet`; eight EditMode tests of the song's Inspector | a pattern at 1/32 or 1/64 has not crossed a MIDI port. Nobody has listened to a finer pattern in Unity |
 
+## Without pads: the VIBE Box
+
+A VIBE Box has no pads, no keys, no ENTER and no LEFT / MENU / RIGHT. Firmware 1.8.0 (22 Dec 2026) gives every job
+that needed one of them a second way: DATA pressed, an encoder pressed, SHIFT + PLAY, SHIFT + STOP, a tap on the
+display. Nothing a pad or a key did changed. The song is format 6 and the patch format 2 as before, every SysEx
+message is the same, and so are the 71 parameters and the audio. The Unity package and its native library are
+unchanged. What each control does: [Device Controls And Pages](Device-Controls-And-Pages).
+
+**What was run with 1.8.0**, all on 22 Dec 2026, on one Windows computer:
+
+| Run | Result |
+|---|---|
+| `sh build.sh`, built with SDK 31 and Zig 0.13.0 | 27 lines `PASSED`, 398 `ok` lines. `vibe-check` passes and says `Manifest    SFX FORGE 1.8.0` |
+| `tests/check-box.mjs`, one of those checks | `box PASSED`, 124 `ok` lines: the firmware played with only the controls a Box has |
+| the scenes that were there before | each `audio.wav` and `midi.json`, 26 files, is byte for byte what the source of 1.7.2 gives with the same SDK and Zig |
+| `sh tests/stress-flows.sh` | `flows stress PASSED` |
+| `node tests/stress-fuzz.mjs build/sfx-forge.wasm --seeds 40 --jobs 8` | `stress-fuzz PASSED` |
+| `tests/dotnet` | 205 `ok` lines, `PASSED`. It ran on the build before the last two small changes to the source, which touch nothing it reads |
+
+**What was not tried with 1.8.0:**
+
+- **No VIBE Box and no VIBE FM.** Nobody has held either with this firmware.
+- **No person has run 1.8.0** in the Playground, on the emulator page or in the plugin. What a person did there was
+  done with 1.7.2, and says 1.7.2 on this page.
+- **How a host delivers what a Box has** is read from the SDK's documents (`HARDWARE.md`, `UI-GUIDE.md`, the README's
+  "Touch"), not seen: the encoders' pushes, a tap (inside a knob's column it arrives when the finger lifts) and the
+  zones a host keeps for itself. The SDK's own emulator page has no encoder pushes at all: only DATA can be pressed
+  there. Its web player has them: a click on a knob.
+- **The Unity tests and the videos** were not run or made again. The videos show firmware 1.7.x and the pads.
+- **The link** was not run: [The link](#the-link).
+- **The formatters** (clang-format, prettier) were not run on the new code.
+- **By ear, by eye, by hand:** nobody has pressed DATA, pushed an encoder or tapped the display of a real host with
+  this firmware, or read the new lines of HOME on one.
+
+**What still needs pads or keys in 1.8.0:**
+
+| The job | Without pads or keys |
+|---|---|
+| hold a step's pad and play a key: the step's note by key | there is none. The step's NOTE is encoder 2 on SEQ |
+| single steps on PERFORM, without a touch screen | there is none there: set them on SEQ, or tap them |
+| SHIFT + a pad: hear a sound and select it, without a touch screen | DATA turned selects, DATA pressed plays, on the sound pages |
+| the intensity in eighths, on pads 9 to 16 | encoder 3 on SONG and PERFORM; with a touch screen, a tap on tiles 9 to 16 on SONG |
+| a melody | notes over MIDI. On a VIBE, SHIFT + K1 to K6 play notes (the host's PLAY KEYS) |
+| holding a sound (SUSTAIN above OFF) for as long as you like | there is none: DATA pressed and a tap let go after about 0.2 seconds. A held sound needs a note over MIDI |
+
 ## Hard and wrong use
 
 Firmware 1.7.2 adds no feature. It is what three new stress tests found, fixed. The commands:
-[Running The Tests](Running-The-Tests#stress-tests).
+[Running The Tests](Running-The-Tests#stress-tests). The table's runs were made with 1.7.2. With firmware 1.8.0 two
+of the tests were run again on 22 Dec 2026, each once: `sh tests/stress-flows.sh` and
+`node tests/stress-fuzz.mjs build/sfx-forge.wasm --seeds 40 --jobs 8`. Both passed. The long runs were not made
+again.
 
 | Test | Run on 25 Nov 2026 | Not done |
 |---|---|---|
@@ -134,8 +196,9 @@ two loopMIDI ports, headless.
 
 | When | Firmware | What ran | Result |
 |---|---|---|---|
-| 25 Nov 2026 | 1.7.1, then 1.7.2 | nothing of the link. Only the firmware's own checks (`sh build.sh`), `tests/dotnet` and, for 1.7.2, the stress tests ran | the link, the Unity suites, the showcase's `Verify` and the videos were not run or made again with 1.7.1 or 1.7.2. No SysEx message changed in either; the identity says 1.7.2 now |
-| 24 Nov 2026 | 1.7.0, the build with PERFORM and the beat, before the LINK page's footer was corrected (`CC 20-23` became `CC 20-25`). That text is all the last 1.7.0 differs from it in; 1.7.1 has the mixer's parameters and one fix to the tour besides, and 1.7.2 the hardening. The link was not run again with any of them | the six link tests (`Tests/LinkTakes.cs`), one run | all six passed |
+| 22 Dec 2026 | 1.8.0 | nothing of the link. Only the firmware's own checks (`sh build.sh`), `tests/dotnet` and two of the stress tests ran | the link, the Unity suites, the showcase's `Verify` and the videos were not run or made again with 1.8.0. No SysEx message changed; the identity says 1.8.0 now |
+| 25 Nov 2026 | 1.7.1, then 1.7.2 | nothing of the link. Only the firmware's own checks (`sh build.sh`), `tests/dotnet` and, for 1.7.2, the stress tests ran | the link, the Unity suites, the showcase's `Verify` and the videos were not run or made again with 1.7.1 or 1.7.2. No SysEx message changed in either; the identity said 1.7.2 then |
+| 24 Nov 2026 | 1.7.0, the build with PERFORM and the beat, before the LINK page's footer was corrected (`CC 20-23` became `CC 20-25`). That text is all the last 1.7.0 differs from it in; 1.7.1 has the mixer's parameters and one fix to the tour besides, 1.7.2 the hardening, and 1.8.0 the ways without pads. The link was not run again with any of them | the six link tests (`Tests/LinkTakes.cs`), one run | all six passed |
 | 23 Nov 2026 | 1.7.0, the build of that day, before the beat | the six link tests, one run; the recorded session (`Tests/LinkSession.cs`), once | passed. The link video is that recording; it was not run again |
 | 22 Nov 2026 | 1.6.0 | the six link tests, four times; the recorded session | passed |
 
@@ -164,12 +227,17 @@ These are believed correct because someone read the code, not because a test ran
 - **A firmware up to 1.5.0** against any of this. What the documents say of an older firmware is read from its
   code.
 - **Swing with a beat of three sixteenths.** That the click is uneven there is read from the code.
+- **What a host does with a VIBE Box's controls** (firmware 1.8.0). That the encoders' pushes and the taps reach the
+  firmware as the check sends them is read from the SDK's documents:
+  [Without pads: the VIBE Box](#without-pads-the-vibe-box).
 
 ## Never done
 
-- **The hardware and the plugin.** Everything ran in the SDK's `wasmtest`, on `tests/host.mjs`, on the stress tests'
-  own hosts, or in the SDK's emulator. Nobody has held a VIBE with this firmware. Nobody has run 1.7.2 in the
-  plugin, a DAW or the Playground, and the MIDI torture tool has sent nothing.
+- **The hardware.** No VIBE FM and no VIBE Box. The scripts ran in the SDK's `wasmtest`, on `tests/host.mjs`, on the
+  stress tests' own hosts, or in the SDK's emulator. Nobody has held a VIBE with this firmware.
+- **Firmware 1.8.0 under a person's hands.** No person has run it in the Playground, on the emulator page or in the
+  plugin. Firmware 1.7.2 was played in the Playground by its maker and ran once in the plugin
+  ([The short answer](#the-short-answer)). The MIDI torture tool has sent nothing.
 - **A mixer controller or a DAW.** The mixer's parameters (firmware 1.7.1) were set and read only by a script,
   through the SDK's host functions. No control surface, no plugin, no DAW and not the Playground.
 - **Listening.** The tests read numbers from rendered samples. Nobody listened to a generated sound, a variant, a
@@ -178,7 +246,7 @@ These are believed correct because someone read the code, not because a test ran
   the native library is built for Windows x64 only.
 - **The showcase's standalone build** was last run before firmware 1.5 and not again.
 - **The videos are not a test.** Scripts make them from the firmware and the game. A video made before a page
-  existed does not show it.
+  existed does not show it. None was made again for firmware 1.8.0: they show 1.7.x and the pads.
 
 ## How to keep this page true
 

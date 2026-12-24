@@ -15,7 +15,7 @@ flowchart TB
   corecs["Runtime/Core (C#) and sfxforge.dll"]
   editor["the package's Editor code"]
   demo["unity/Demo: the showcase and the first demo"]
-  t1["sh build.sh<br/>vibe-check, 24 checks<br/>and a short fuzz run:<br/>26 lines PASSED"]
+  t1["sh build.sh<br/>vibe-check, 25 checks<br/>and a short fuzz run:<br/>27 lines PASSED"]
   t2["sh tests/stress-song-way.sh<br/>two real threads"]
   t3["tests/dotnet<br/>205 checks"]
   t4["tests/unity-inspectors<br/>171 EditMode tests"]
@@ -31,7 +31,7 @@ flowchart TB
 
 | Suite | Command | Time | A pass looks like |
 |---|---|---|---|
-| the firmware | `sh build.sh` | about 30 s | exit code 0; 26 lines say `PASSED`, the last is `store PASSED` |
+| the firmware | `sh build.sh` | about 30 s | exit code 0; 27 lines say `PASSED`, the last is `store PASSED` |
 | the two-thread test alone | `sh tests/stress-song-way.sh` | about 12 s | the last line is `song way stress PASSED` |
 | the package's core, without Unity | `dotnet run -c Release --project tests/dotnet -- .` | about 30 s | 205 lines `  ok    ...`; the last line is `PASSED` |
 | the editor UI (EditMode) | Unity on `tests/unity-inspectors`, below | not recorded | `total="171" passed="171" failed="0"` |
@@ -63,7 +63,7 @@ It builds, then runs these in order. Each ends with a line `... PASSED`; the fir
 | 1 | `vibe-check` | the SDK's own check of the firmware against its manifest |
 | 2 | `tour` | a walk through the pages: the song in time, a cue on the bar line, SEND as 16 sounds and the song |
 | 3 | `daw` | the sequencer follows a DAW's tempo and position |
-| 4 | `guide` | the tour (MENU) plays what its captions say |
+| 4 | `guide` | the tour (MENU, or SHIFT + PLAY) plays what its captions say. The scene starts it with MENU |
 | 5 | `reset` | the factory reset |
 | 6 | `metronome` | the click on the beats while REC is on |
 | 7 to 10 | `loop`, `modes`, `take`, `edit` | LOOP and SONG, a take over several bars, the keys that ask twice, COPY, CLEAR |
@@ -71,23 +71,24 @@ It builds, then runs these in order. Each ends with a line `... PASSED`; the fir
 | 13 to 15 | `grid`, `regrid`, `take64` | a pattern's grid of 16, 32 or 64 steps |
 | 16 | `grid keys` | the question before a step is dropped; the windows of a short bar |
 | 17 | `perform` | the PERFORM page |
-| 18 | `meter` | the beat and the time signature |
-| 19 | `mixer` | the mixer as the host's parameters: level, pan, mute, solo and the selected sound, both ways; what is not taken; the tour leaves every sound as it was |
-| 20 | `stress-fuzz` | hard and wrong use: a short run of the fuzzer, 8 seeds of 1 device-minute each ([Stress tests](#stress-tests)) |
-| 21 | `atomic` | a pattern or song rewritten while it plays reaches the player whole |
-| 22 | `song way stress` | the same hand-over between two real threads |
-| 23 | `song export` | SEND gives, byte for byte, the Unity demo's song file |
-| 24 | `identity` | the identity and the other messages; the two version numbers agree |
-| 25 | `wire` | the song on the wire: both shapes, pieces out of order and doubled, the longest song |
-| 26 | `store` | what the device stores: `song6.bin`, `song.bin`, a full store |
+| 18 | `box` | a VIBE Box, new with firmware 1.8.0: the firmware played with no pads, no keys and no ENTER, LEFT, MENU or RIGHT. DATA and the encoders pressed, SHIFT + PLAY, SHIFT + STOP and taps on the display do those jobs, and the pads beside them still give the same song |
+| 19 | `meter` | the beat and the time signature |
+| 20 | `mixer` | the mixer as the host's parameters: level, pan, mute, solo and the selected sound, both ways; what is not taken; the tour leaves every sound as it was |
+| 21 | `stress-fuzz` | hard and wrong use: a short run of the fuzzer, 8 seeds of 1 device-minute each ([Stress tests](#stress-tests)) |
+| 22 | `atomic` | a pattern or song rewritten while it plays reaches the player whole |
+| 23 | `song way stress` | the same hand-over between two real threads |
+| 24 | `song export` | SEND gives, byte for byte, the Unity demo's song file |
+| 25 | `identity` | the identity and the other messages; the two version numbers agree |
+| 26 | `wire` | the song on the wire: both shapes, pieces out of order and doubled, the longest song |
+| 27 | `store` | what the device stores: `song6.bin`, `song.bin`, a full store |
 
-That is `vibe-check`, 24 checks and the fuzz run.
+That is `vibe-check`, 25 checks and the fuzz run.
 
 Count them:
 
 ```sh
-sh build.sh | grep -c PASSED        # 26
-sh build.sh | grep -c "  ok  "      # 274 in a whole run of firmware 1.7.2 (8 of them are the fuzz run's seeds)
+sh build.sh | grep -c PASSED        # 27
+sh build.sh | grep -c "  ok  "      # 398 in a whole run of firmware 1.8.0 (124 are the box check's, 8 the fuzz run's seeds)
 ```
 
 Every check prints `  ok    ...` lines. A failure prints `  FAIL  ...`. What each check proves is written at its
@@ -124,7 +125,7 @@ firmware and writes the sound, the MIDI the firmware sent, and any pictures aske
 ```
 
 An event is `[type, id, down, value]` with the SDK's event types (`vibe.h`): 1 is a pad, 3 a button, 4 an encoder,
-5 a raw MIDI message, 9 a note. This scene presses and lets go button 14 (K5), then takes a picture named
+5 a raw MIDI message, 9 a note, 16 a finger on the display. This scene presses and lets go button 14 (K5), then takes a picture named
 `seq.png`. The buttons' numbers are listed as `BUTTON` in `tests/host.mjs`. To run one scene and its check
 alone:
 
@@ -133,11 +134,14 @@ node .tools/vibe-fm-sdk/tools/wasmtest.mjs build/sfx-forge.wasm tests/edit.json 
 node tests/check-edit.mjs out/edit        # ok lines, then: edit PASSED
 ```
 
-**A check on the small host.** Eight checks have no scene: `check-identity`, `check-grid-keys`, `check-perform`,
-`check-meter`, `check-mixer`, `check-atomic`, `check-wire` and `check-store`. They load the `.wasm` themselves
-through `tests/host.mjs`, which can do what `wasmtest` cannot: send SysEx into the firmware, give it stored files,
-and set and read the host's parameters. A device `d` has `button`, `shift`, `pad`, `turn`, `sysex`, `run`, `listen`,
-`heard`, `take`, `screen` and `song`, and for the parameters `params`, `param`, `setParam` and `changed`.
+**A check on the small host.** Nine checks have no scene: `check-identity`, `check-grid-keys`, `check-perform`,
+`check-box`, `check-meter`, `check-mixer`, `check-atomic`, `check-wire` and `check-store`. They load the `.wasm`
+themselves through `tests/host.mjs`, which can do what `wasmtest` cannot: send SysEx into the firmware, give it stored files,
+and set and read the host's parameters. A device `d` has `button`, `shift`, `pad`, `turn`, `tap`, `midi`, `sysex`,
+`run`, `listen`, `heard`, `take`, `screen`, `song` and `extras`, and for the parameters `params`, `param`, `setParam`
+and `changed`. `d.tap(x, y)` is a finger on the display, and the encoders pressed are the buttons `X1` to `X6` of
+`BUTTON`: with these `check-box` plays the firmware as a VIBE Box would, with no Box there
+([What Is Tested](What-Is-Tested#without-pads-the-vibe-box)).
 [Firmware Add A Page Or Key](Firmware-Add-A-Page-Or-Key#how-to-test-it) has a complete small example.
 
 ```sh
@@ -148,7 +152,7 @@ Shared by the checks: `tests/song-read.mjs` reads a packed song (`stepList`, `te
 
 ## Stress tests
 
-Three tests of hard and wrong use, new with firmware 1.7.2. Each says at the top of its file what it shows and what
+Three tests of hard and wrong use, from firmware 1.7.2. Each says at the top of its file what it shows and what
 it cannot see. What they found, and what was run: [What Is Tested](What-Is-Tested#hard-and-wrong-use).
 
 ```sh
@@ -244,6 +248,7 @@ steps are in [the showcase's README](../unity/Demo/Assets/Showcase/README.md#rec
   [Unity](../docs/MAINTAINING.md#unity)
 - [README, Build](../README.md#build): the table of every check
 - [build.sh](../build.sh), [tests/check.mjs](../tests/check.mjs), [tests/host.mjs](../tests/host.mjs),
+  [tests/check-box.mjs](../tests/check-box.mjs),
   [tests/song-read.mjs](../tests/song-read.mjs), [tests/dotnet/Program.cs](../tests/dotnet/Program.cs)
 - [tests/stress-fuzz.mjs](../tests/stress-fuzz.mjs), [tests/stress-flows.sh](../tests/stress-flows.sh),
   [tests/stress-flows.c](../tests/stress-flows.c), [tests/midi-torture/Program.cs](../tests/midi-torture/Program.cs)

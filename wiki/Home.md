@@ -30,7 +30,8 @@ New here? [Start Here](Start-Here) has a reading list for each of the three door
 
 *The device's display on its first sound page: the LASER of the SFX kit.*
 
-You need a browser and the firmware file. No hardware.
+You need a browser and the firmware file. No hardware. From firmware 1.8.0 every job also has a way without pads and
+keys, for a VIBE Box: [FAQ](FAQ#does-it-work-on-a-vibe-box).
 
 1. [Device Quick Start](Device-Quick-Start): load it and hear it, in five minutes.
 2. [Device Controls And Pages](Device-Controls-And-Pages): what each control is and where the fourteen pages are.
@@ -82,8 +83,10 @@ Five videos, made by scripts from the firmware and the game themselves: [Videos]
 
 ## Status
 
-Tested by scripts and against the SDK's emulator; not yet run on the hardware or in the VIBE FM plugin, and the
-Unity package runs on Windows x64 only: [What Is Tested](What-Is-Tested) says exactly how far.
+The firmware is 1.8.0 (22 Dec 2026): everything is within reach without pads and keys, for a VIBE Box. Tested by
+scripts and against the SDK's emulator. Not yet run on the hardware, neither a VIBE FM nor a VIBE Box. Firmware
+1.7.2 was played in the Playground and ran once in the VIBE FM plugin; no person has run 1.8.0 in either yet. The
+Unity package runs on Windows x64 only. [What Is Tested](What-Is-Tested) says exactly how far.
 
 ## Licence
 

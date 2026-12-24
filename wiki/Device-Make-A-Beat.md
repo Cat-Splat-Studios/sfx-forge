@@ -25,6 +25,10 @@ flowchart LR
 3. Press **RIGHT** until you are on an empty pattern: in the row of eight letters under the values, an empty one is
    dim. In the demo song that is G (RIGHT six times, or LEFT twice).
 
+Without pads (a VIBE Box): **B pressed** is RIGHT and **A pressed** is LEFT, or tap the pattern's letter. Where a
+step below says "hit a pad", tap that tile on the display, or turn **encoder 1** STEP until the frame is on the
+step and press **DATA**.
+
 **1. The kick.** Turn **DATA** until the top line says KICK, with a 3 in the square before it: pad 3. Press
 **F3 FILL** once: a kick on every beat. The top line says `EVERY 1/4`.
 
@@ -41,6 +45,7 @@ on sounds once, while the song is stopped.
 
 **4. A bass line.** Turn DATA to FM BASS (pad 7). **Hold a step's pad and play a key**: that step is on and plays
 that note. The tile shows the note's name. In the picture: E2 on steps 1 and 4, G2 on 7, A2 on 11, B2 on 14.
+Without keys: turn encoder 1 STEP to the step and **encoder 2** NOTE to the note. NOTE switches the step on.
 
 ![The bass line](img/t-beat-4.png)
 
@@ -64,7 +69,7 @@ Go on changing it while it plays.
 | **3** | the pattern you see and its grid: `PATTERN A  1/16` |
 | **4** | the 16 steps of the selected sound. A step that is on shows its **note** (a dot: no note); its **height** is how hard it plays; `>3` in its corner is a length of 3 steps. The frame is the step the encoders edit; the white tile is the step playing now |
 | **5** | STEP · NOTE · VELOCITY · LENGTH of the framed step |
-| **6** | what the pads do: `PADS: THE 16 STEPS` |
+| **6** | what the pads, and a tap on a tile, do: `PADS / TAP: THE 16 STEPS` |
 | **7** | the eight patterns, and the scale NOTE moves in |
 | **8** | TO SONG (or TO LOOP) · UNDO · FILL · CLEAR · COPY · SAVE |
 
@@ -75,8 +80,8 @@ waits for the bar line, **dim** an empty one.
 
 | To do this | Do this |
 |---|---|
-| switch a step on or off | hit its pad (REC not lit) |
-| choose another sound | turn DATA, or SHIFT + its pad (you hear it) |
+| switch a step on or off | hit its pad (REC not lit), or tap its tile, or press DATA: the framed step |
+| choose another sound | turn DATA, or SHIFT + its pad (you hear it), or SHIFT + a tap on its tile |
 | give a step a note | hold its pad and play a key, or turn encoder 2 NOTE. The knob stays in the scale, and it switches the step on |
 | choose the scale | encoder B: `CHROMATIC`, `MAJOR`, `MINOR`, `PENTATONIC`. A new song has MINOR |
 | make it louder or softer | encoder 3 VELOCITY, 1 - 8: how hard the step plays |
@@ -85,13 +90,13 @@ waits for the bar line, **dim** an empty one.
 | take the sound out of the pattern | F4 CLEAR: `CLEARED - F2: UNDO` |
 | try a variation | F5 COPY: the pattern is copied into the next empty one, and you are on the copy (`COPIED A > G`) |
 | change the tempo | encoder A, 40 - 240. SHIFT + A is the swing, 0 - 100 % (`SWING 20%`) |
-| another pattern | LEFT or RIGHT, round and round: at once while stopped, on the next [bar line](Glossary#music) while it plays |
+| another pattern | LEFT or RIGHT (A or B pressed), round and round, or a tap on its letter: at once while stopped, on the next [bar line](Glossary#music) while it plays |
 
 A step **without a note** plays the sound as designed, which is right for drums. **LENGTH AUTO** holds a note until
 the sound ends, plays again, or the bar ends. LENGTH matters for held sounds only: a one-shot always plays to its own end
 ([Device Make A Sound](Device-Make-A-Sound#one-shot-or-held-sustain-decides)).
 
-HOME on this page lists the same in eleven lines:
+HOME on this page lists the same in eleven lines, with the ways without pads beside the pads':
 
 ![HOME on the SEQ page](img/dv-home-seq.png)
 
@@ -100,7 +105,7 @@ HOME on this page lists the same in eleven lines:
 - **You hear nothing from the row you edit.** Its layer may be off at the current intensity. The page says
   `ITS LAYER IS OFF NOW` under the values, and `layer off` in the second line where there is room:
   [Device Layers And Intensity](Device-Layers-And-Intensity).
-- **The pads play sounds and set no step.** REC is lit: the line under the values says `REC READY: PRESS PLAY`.
+- **The pads play sounds and set no step.** (So do DATA pressed and a tap.) REC is lit: the line under the values says `REC READY: PRESS PLAY`.
   Press REC again: [Device Recording](Device-Recording).
 - **The SEQ page shows one sound.** For every sound's steps at once, press K5 three times more:
   [Device Perform](Device-Perform).
@@ -117,4 +122,4 @@ HOME on this page lists the same in eleven lines:
 - [The manual, section 9: Tutorial: a beat](../docs/MANUAL.md#9-tutorial-a-beat), [Step by step](../docs/MANUAL.md#step-by-step-a-beat-from-nothing), [Reading the SEQ page](../docs/MANUAL.md#reading-the-seq-page), [Everything a step can do](../docs/MANUAL.md#everything-a-step-can-do), [UNDO](../docs/MANUAL.md#undo)
 - [fw_softkeys.h](../sfx-forge/fw_softkeys.h) - `soft_seq`, `fill`, `sound_clear`, `pattern_copy`
 - [fw_sequencer.h](../sfx-forge/fw_sequencer.h) - the steps, the notes, the patterns
-- [fw_events.h](../sfx-forge/fw_events.h) - `HELP_SEQ`, and what a pad does on SEQ
+- [fw_events.h](../sfx-forge/fw_events.h) - `HELP_SEQ`, and what a pad (`pad_job`), DATA pressed (`data_job`) and a tap (`touch_down`) do on SEQ

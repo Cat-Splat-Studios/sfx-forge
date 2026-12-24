@@ -14,11 +14,11 @@ More videos: [the device, a tour](videos/sfx-forge-tour.mp4) (2:23) · [building
 In a browser, with the mouse: **<https://play.thefirmwarehub.com/?fw=sfx-forge-vibe>** (its page on the hub: <https://thefirmwarehub.com/firmware/sfx-forge/>).
 
 1. Click **Power on**. The browser allows sound only after a click.
-2. Click **MENU**. The tour plays and names what the firmware can do, a caption at a time, in about 40 seconds. Any key ends it.
+2. Click **MENU**. The tour plays and names what the firmware can do, a caption at a time, in about 40 seconds. Any key ends it. From firmware 1.8.0 the tour is also SHIFT + PLAY.
 3. Click the **pads**: 16 sound effects. Click **F2 MUTATE** for a variation of the one you hit. **F3 UNDO** takes it back.
 4. Click **PLAY**: the demo song. Then open **Stage**, the whole instrument on one picture for the mouse: drag INTENSITY and the band thins out or comes in, click a cell of the pattern to set a step.
 
-Its maker has played it in the Playground many times.
+Its maker has played firmware 1.7.2 in the Playground many times; 1.8.0 not yet.
 
 More first steps are in [the manual, "Five minutes"](docs/MANUAL.md#1-five-minutes). The link to a game needs the Unity package and two MIDI ports: [the Unity manual](docs/UNITY.md).
 
@@ -29,6 +29,8 @@ More first steps are in [the manual, "Five minutes"](docs/MANUAL.md#1-five-minut
 | The 16 pads and their lights | They play the kit's 16 sounds. On SEQ they are the pattern's steps. On PERFORM, F1 to F4 make them steps, sounds, mutes or patterns. On the sound pages each is lit in its engine's colour, and white while its sound plays. On the song's pages the lights show steps, patterns, the intensity, automation points or mutes. | [`fw_events.h`](sfx-forge/fw_events.h) (`VIBE_EV_PAD`), [`fw_draw.h`](sfx-forge/fw_draw.h) (`vibe_led_pad`) |
 | The 480x320 screen | Fourteen pages on the six K keys. The sound pages draw the selected sound: its shape, its wave, its envelope, its filter. PERFORM draws the whole pattern as a grid. | [`fw_draw.h`](sfx-forge/fw_draw.h), [`fw_draw_sound.h`](sfx-forge/fw_draw_sound.h), [`fw_draw_pages.h`](sfx-forge/fw_draw_pages.h) |
 | The encoders | Encoders 1 to 4 are the four values the page shows. DATA selects a sound. A is the volume, or the tempo on the song's pages. B is the scale or the bar's length. | [`fw_pages.h`](sfx-forge/fw_pages.h) (`encoder`) |
+| The encoders pressed | DATA pressed is the pad under the cursor: the selected sound plays, or the framed step is set. A and B pressed are LEFT and RIGHT. Encoder 1 pressed is a mute, with SHIFT a solo; on SONG encoders 1 and 2 pressed add a bar and take the last one away. The firmware asks the host for these pushes itself. | [`fw_events.h`](sfx-forge/fw_events.h) (`vibe_extras_own`, `data_job`, `push_job`) |
+| The touch display | A tap on a tile or on a row of PERFORM is its pad. A tap on one of the eight pattern letters chooses that pattern. A tap on the pill in the top line is the other kit, or LOOP / SONG. | [`fw_events.h`](sfx-forge/fw_events.h) (`VIBE_EV_TOUCH`, `touch_down`) |
 | The keys and notes in | The keys play the selected sound in tune. A held step takes its note from a key. Notes 36 to 51 from a DAW or a game play the pads. | [`fw_events.h`](sfx-forge/fw_events.h) (`VIBE_EV_NOTE`) |
 | The stage, 960x540, with the mouse | The whole instrument on one picture: pads, the sound's values to drag, the pattern of every sound to click, INTENSITY, the patterns and the arrangement. Click, drag, wheel, right button, SHIFT and CTRL. | [`firmware.json`](sfx-forge/firmware.json), [`fw_stage_input.h`](sfx-forge/fw_stage_input.h), [`fw_stage_draw.h`](sfx-forge/fw_stage_draw.h) |
 | MIDI out and SysEx: the link | Pads go out as notes, the LINK page's encoders as CC 20 to 25. EXPORT sends one sound and SEND the song with its 16 sounds, as SysEx. The game sends sounds, a song, the intensity and a pattern cue back. | [`fw_link.h`](sfx-forge/fw_link.h), [`fw_protocol.h`](sfx-forge/fw_protocol.h), [`fw_events.h`](sfx-forge/fw_events.h) (`VIBE_EV_MIDI`, `VIBE_EV_SYSEX`) |
@@ -37,7 +39,7 @@ More first steps are in [the manual, "Five minutes"](docs/MANUAL.md#1-five-minut
 | Storage | SAVE keeps both kits, the song with its mix, and the beat. They load at the start. | [`fw_store.h`](sfx-forge/fw_store.h) |
 | A controller's page | Every frame it names the open page and the four encoders with their values, for a MIDI controller with a screen. | [`fw_draw.h`](sfx-forge/fw_draw.h) (`vibe_link_page`), [`fw_draw_parts.h`](sfx-forge/fw_draw_parts.h) (`vibe_link_encoder`) |
 
-**On the VIBE Box.** The SDK's hardware page says the Box has no pads, no keys, no ENTER and no LEFT / MENU / RIGHT. Firmware 1.7.2 was written for the VIBE FM with pads. Read from its source, and not tried on a Box: choosing a sound (DATA), shaping it (K1 to K4, the encoders), PRESET, MUTATE, UNDO and RANDOM (each plays the sound), PLAY and STOP, INTENSITY, the mixer's levels and pans, EXPORT, SEND and SAVE need no pads. The mixer's mutes and solos are on the pads. Setting a step on the device needs the pads. Playing by hand and recording a take need the pads, the keys, or notes from outside: the same page says notes reach the Box over MIDI, and the firmware takes them (notes 36 to 51 play the 16 sounds, any other note plays the selected sound in tune). The same page says the host makes the pushes of encoders 1 to 4 into pads 1 to 4 for a firmware that does not ask for them itself, and 1.7.2 does not; that would give four of the 16 pads. The kit key is SHIFT + ENTER, and SHIFT + DATA pressed counts as it. The pattern is chosen with LEFT / RIGHT, or with encoder 1 on the SONG page. The tour needs MENU.
+**On the VIBE Box.** The SDK's hardware page says the Box has no pads, no keys, no ENTER and no LEFT / MENU / RIGHT. From firmware 1.8.0 everything is within reach without them, and nothing a pad or a key did has changed. **DATA pressed** is the pad under the cursor: the selected sound plays and its note goes to the game; on SEQ it sets the framed step, on AUTO a point, on MIX the mute, on SONG it adds the pattern shown as a bar. **A and B pressed** are LEFT and RIGHT. **Encoder 1 pressed** is the mute on MIX and PERFORM (SHIFT: the solo); on SONG encoders 1 and 2 pressed add a bar and take the last one away. **SHIFT + PLAY** is the tour, SHIFT + STOP twice while nothing plays the factory reset, SHIFT + DATA pressed the other kit. **A tap on the display** is the pad of the tile or row under it, one of the eight patterns, or the pill in the top line (the other kit, or LOOP / SONG). Some things stay with the pads and keys, among them a step's note taken from a key (on a Box it is NOTE, encoder 2 on SEQ), and a melody played by hand, which needs notes over MIDI. Nobody has tried it on a Box, or on any hardware. `tests/check-box.mjs` plays the built firmware with only the controls a Box has; how a host delivers the encoders' pushes and the taps is read from the SDK's documents, not seen. The map is under [Playing it](#playing-it), and in the manual under [On a VIBE Box](docs/MANUAL.md#on-a-vibe-box).
 
 ## What is in it
 
@@ -64,13 +66,56 @@ instruments in that style, not recordings of an orchestra. The wavetables are co
 
 ## Status
 
-Built with the VIBE FM SDK. v1.0, firmware 1.7.2 (released on 25 Nov 2026, the GitHub release `v1.7.2`).
+Built with the VIBE FM SDK. v1.0, firmware 1.8.0 (22 Dec 2026). The last GitHub release is `v1.7.2`, firmware 1.7.2 of 25 Nov 2026.
 
 - **Tested:** the synth, the device UI and the device side of the link, in the SDK's tools. The Unity package, in Unity 6.3 with the demo project's editor and Play mode tests.
-- **The hub's Playground:** it runs there. Its maker has played it there many times.
-- **The plugin in a DAW:** in the VIBE FM plugin (0.9.1, VST3) in REAPER 7.41 on Windows it was run once, on 22 Dec 2026: it loaded, played notes from the DAW, followed the DAW's tempo, and came back with its song after the project was saved and opened again. Nobody listened: the sound was measured from renders.
-- **Not tried yet:** the hardware and a mixer controller.
-- **The link** was run against the SDK's emulator over a virtual MIDI cable, last with firmware 1.7.0 on 24 Nov 2026 (the six link tests, once, with the build before one text of the LINK page's footer was corrected; the recorded session once the day before, with the 1.7.0 build of that day, before the beat was added; PERFORM was not open in them). It was not run with 1.7.1 or 1.7.2.
+- **The hub's Playground:** firmware 1.7.2 runs there. Its maker has played it there many times. Nobody has run 1.8.0 there yet.
+- **The plugin in a DAW:** in the VIBE FM plugin (0.9.1, VST3) in REAPER 7.41 on Windows firmware 1.7.2 was run once, on 22 Dec 2026: it loaded, played notes from the DAW, followed the DAW's tempo, and came back with its song after the project was saved and opened again. Nobody listened: the sound was measured from renders. 1.8.0 was not run in it.
+- **Not tried yet:** the hardware (neither a VIBE FM nor a VIBE Box) and a mixer controller.
+- **The link** was run against the SDK's emulator over a virtual MIDI cable, last with firmware 1.7.0 on 24 Nov 2026 (the six link tests, once, with the build before one text of the LINK page's footer was corrected; the recorded session once the day before, with the 1.7.0 build of that day, before the beat was added; PERFORM was not open in them). It was not run with 1.7.1, 1.7.2 or 1.8.0.
+
+**New in firmware 1.8.0: the VIBE Box.** Everything is now within reach on a VIBE Box, which has no pads, no keys,
+no ENTER and no LEFT / MENU / RIGHT. Nothing a pad or a key did changed. New:
+
+- **DATA pressed** is the pad under the cursor. On a sound page, MASTER and LINK the selected sound plays and its
+  note goes to the game. On SEQ it is the framed step, and with REC lit the selected sound, played in. On AUTO it is
+  a point on the framed step, on MIX the selected sound's mute, on SONG the pattern shown becomes a bar. On PERFORM
+  it is the selected sound's pad in SOUNDS and MUTES, and nothing in STEPS and PATTERN.
+- **A pressed and B pressed** are LEFT and RIGHT, with SHIFT too.
+- **Encoders 1 and 2 pressed** on SONG: 1 adds the pattern shown as a bar, 2 takes the last bar away (SHIFT + 2:
+  all of them, it asks twice). Encoder 1 pressed on MIX and PERFORM is the selected sound's mute, with SHIFT its solo.
+- **SHIFT + PLAY** is the tour. **SHIFT + STOP** while nothing plays is the factory reset: it asks, and a second
+  press within three seconds does it (a press less than a third of a second after the one before is not counted).
+  While the song plays SHIFT + STOP only stops it.
+- **A tap on the display.** A tile on SEQ, AUTO, SONG and MIX is its pad, with SHIFT as SHIFT + that pad. A row of
+  PERFORM: in STEPS any step of any sound, and the name hears and selects the sound; in SOUNDS it plays; in MUTES it
+  mutes, with SHIFT it solos. The eight small pattern fields choose a pattern. The pill in the top line is the other
+  kit on the sound pages and LINK, and LOOP / SONG on SEQ, SONG, AUTO, PERFORM, MIX and MASTER.
+
+A sound begun by DATA pressed or by a tap is let go by itself after about 0.2 s. The firmware asks the host for the
+encoders' pushes (`vibe_extras_own`), so the host's stand-in, pushes 1 to 4 as pads 1 to 4, no longer applies. HOME's
+tables, the footers and PERFORM's hint line name the new ways beside the old (`PADS / TAP: THE 16 STEPS`), and one
+caption of the tour now reads "the MUSIC kit: 16 more, played as instruments".
+
+Still not within reach without pads or keys: a step's note taken from a key (on a Box it is NOTE, encoder 2 on SEQ);
+a single step on PERFORM without a tap (SEQ has it); the intensity in eighths without a tap (a tap on tiles 9–16 on SONG sets it; else encoder 3 on SONG and PERFORM); a sound held for as long as you like (DATA pressed and a tap let go after about 0.2 seconds; a held sound needs a note over MIDI);
+and a melody played by hand, which needs notes over MIDI (on a VIBE FM, SHIFT + K1 to K6 play notes: the host's own
+keys). The keys - and + are the SDK's octave, ENTER alone still does nothing, and DATA held is still the SDK's FOCUS.
+
+Nothing else changed: the song is format 6 and the patch format 2, every SysEx message is the same, the 71
+parameters and the audio are the same, the Unity package and its native library are unchanged and need no update, and
+the identity says 1.8.0.
+
+It is tested by a script only. `tests/check-box.mjs` (124 lines of `ok`) plays the built firmware on `tests/host.mjs`
+with only the controls a Box has, and beside it the same jobs with pads on a second device: the songs both send must
+be the same byte for byte. `sh build.sh` passes with it (the numbers are at the end of [Unity](#unity)), and the sound and
+the MIDI of every older performance (26 files) are byte for byte what the 1.7.2 source gives with the same SDK and
+Zig. Nobody has held a VIBE Box or a VIBE FM with this firmware, and nobody has run 1.8.0 in the Playground, the
+emulator page or the plugin. How the hosts deliver the encoders' pushes, the taps (a tap inside a knob's column
+arrives when the finger lifts) and the touch zones is read from the SDK's documents (`HARDWARE.md`, `UI-GUIDE.md`,
+its README under "Touch"), not seen; the SDK's own emulator page has no encoder pushes but DATA's. The check does not
+read the display's texts. The Unity tests and the link tests were not run again, the videos were not made again
+(they show firmware 1.7.x and the pads), and clang-format and prettier were not run on the new code.
 
 **New in firmware 1.7.2: hardening.** No new feature. Three new stress tests came with it. Two of them gave the
 firmware what no correct host sends, and this was found and fixed:
@@ -122,7 +167,7 @@ back. Now the tour changes only the sound it selected itself, and puts that one 
 
 The mixer is tested by one script only. `tests/check-mixer.mjs` (27 lines of `ok`) runs the built firmware on
 `tests/host.mjs` and calls the SDK's own host functions for parameters (`vibe_wasm_param_set`, `_value`, `_changed`).
-Nobody has tried it with a real mixer controller or in the Playground. In the VIBE FM plugin in REAPER the 71 parameters were listed and Volume, a pan and the selected sound were set from the DAW, once, on 22 Dec 2026; no fader was automated and no mute or solo was set there. The checks
+Nobody has tried it with a real mixer controller or in the Playground. In the VIBE FM plugin in REAPER, with firmware 1.7.2, the 71 parameters were listed and Volume, a pan and the selected sound were set from the DAW, once, on 22 Dec 2026; no fader was automated and no mute or solo was set there. The checks
 of the package's core without Unity (`tests/dotnet`) were run with 1.7.1 and pass. The link
 tests against the emulator, the Unity runs and the videos were not run again with 1.7.1.
 
@@ -186,7 +231,7 @@ song's pages; F4 held erases during a take; the keys that throw a whole song or 
 | `native/` | the same engine as a native library (Windows x64 so far), for game engines |
 | `unity/com.catsplat.sfxforge/` | the Unity package: the link, presets, a player, telemetry, the tools for designing sounds (generators, variants, variation sets, batch bake, levels, a sound as text), and an editor UI drawn like the device's display (`Editor/UI` is its kit) |
 | `unity/Demo/` | a Unity 6.3 project using the package: a hovercraft whose every sound is synthesized live |
-| `tests/` | a scripted performance (`tour.json`) and its checks (`check.mjs`); more scripts of key presses, each with its check (`loop`, `modes`, `take`, `edit`, `undo`, `retake` for the sequencer, `grid`, `regrid`, `take64` for the finer grid, `song-export` for what SEND gives: the list is under "Build"); eight checks on a small host of their own, `host.mjs`, which hands the built firmware keys, SysEx, a store and the host's parameters (`check-identity.mjs`, `check-grid-keys.mjs`, `check-perform.mjs`, `check-meter.mjs`, `check-mixer.mjs`, `check-atomic.mjs`, `check-wire.mjs`, `check-store.mjs`); `stress-song-way.c`, two threads over the song's way from the controls to the audio; `make-grid-scenes.mjs` writes the three grid performances; `dotnet/` tests the Unity package's core without Unity |
+| `tests/` | a scripted performance (`tour.json`) and its checks (`check.mjs`); more scripts of key presses, each with its check (`loop`, `modes`, `take`, `edit`, `undo`, `retake` for the sequencer, `grid`, `regrid`, `take64` for the finer grid, `song-export` for what SEND gives: the list is under "Build"); nine checks on a small host of their own, `host.mjs`, which hands the built firmware keys, taps, SysEx, a store and the host's parameters (`check-identity.mjs`, `check-grid-keys.mjs`, `check-perform.mjs`, `check-box.mjs`, `check-meter.mjs`, `check-mixer.mjs`, `check-atomic.mjs`, `check-wire.mjs`, `check-store.mjs`); `stress-song-way.c`, two threads over the song's way from the controls to the audio; `make-grid-scenes.mjs` writes the three grid performances; `dotnet/` tests the Unity package's core without Unity |
 | `tests/mix-report.mjs` | measures the demo song's mix: every instrument soloed in turn – its level, its peak, how much of it is high |
 | `tests/unity-inspectors/` | a small Unity project that tests the package's editor UI (the sound inspector with its tools, the song inspector, the variation set's inspector, the SFX Forge window and the bake window; 171 EditMode tests, two of them of `SfxMusicPlayer.Play()` with a song assigned from a script) and writes pictures of it to `out/inspector-shots/`. The pictures are the Inspector's element tree and stylesheet rendered in a panel to a texture, not photographs of the Inspector. Its README has the command |
 | `docs/` | the manual, and `figures.py`, which builds its pictures from the firmware's own screenshots |
@@ -231,6 +276,7 @@ sent. Each writes into its own folder in `out/` and ends with a line `… PASSED
 | `take64.json` | `check-take64.mjs` | a take at 64 steps keeps the player's timing: hits 100, 290 and 1010 ms after the bar line land on their steps; a pad switches the step it shows; F4 held erases |
 | – | `check-grid-keys.mjs` | the question before a step is dropped is asked again when the number it named is no longer true; SHIFT + LEFT / RIGHT go only through the 16s that hold a step of a short bar |
 | – | `check-perform.mjs` | the PERFORM page (firmware 1.7.0): the pads as STEPS, SOUNDS, MUTES and PATTERN after F1 to F4; REC makes them the kit and a take is recorded; F5 FILL and F6 UNDO; with SHIFT: LOOP or SONG, CLEAR, ALL ON, COPY, the grid; the four encoders, A and B; K5 once more is SEQ again |
+| – | `check-box.mjs` | a VIBE Box (firmware 1.8.0): the firmware played with only what a Box has. It asks for the encoders' pushes itself; A and B pressed are LEFT and RIGHT, with SHIFT the 16 steps shown; DATA pressed is the pad under the cursor on every page, lets go by itself, and held or with SHIFT does no such job; encoders 1 and 2 pressed on SONG, encoder 1 on MIX and PERFORM, every other push nothing; SHIFT + PLAY is the tour and starts no song; SHIFT + STOP stops, and with nothing running is the factory reset, which asks; a tap on a tile, a row of PERFORM, a pattern field and the pill; a tap on nothing or under HOME's text does nothing, and a tap while the tour runs only ends it. The same jobs are done with pads on a second device, and both must send the same song byte for byte |
 | – | `check-meter.mjs` | the beat and the time signature (firmware 1.7.0): SHIFT + B walks the four beats and stops at the ends on PERFORM, and is the beat on SEQ too (one click); FILL begins with the beat, also at 32 steps; in a bar of 12 sixteenths the click is a quarter apart (3/4) or a dotted quarter apart (6/8), with the bar line's click told apart; SHIFT + B changes no byte of the song, B only the bar's length; the display of that bar differs with the beat; SAVE keeps the beat in `meter.bin` (one byte) and removes the file with a quarter; a `meter.bin` with 2, 3 or 5; NEW leaves the beat, the factory reset puts the quarter back |
 | – | `check-mixer.mjs` | the mixer as the host's parameters (firmware 1.7.1): the list is the six of before, then `mix_<n>_level`, `_pan`, `_mute`, `_solo` for 16 sounds and `mix_select`, 71 with the convention's ids, ranges and steps, no id twice; at the start the host is told all 65 of the mixer, and nothing more while nothing is touched; a level, a pan, a mute, a solo and the selected sound set by the host land where MIX has them (the next click of an encoder goes on from there) and are not said back; a fader and a pan turned on MIX, a pad that mutes, SHIFT + pad, DATA, F4 ALL ON, NEW and F2 after it are each told, and nothing else is; with every sound muted by the host, or every fader down, the song is silent; a value that is no number is not taken and the host is told the real one; the tour, left alone and with `mix_select` from the host and DATA turned while it runs, leaves every sound as it was, and after it the host has the selected sound |
 | – | `stress-fuzz.mjs` | hard and wrong use (firmware 1.7.2): a seeded fuzzer as the host, in one flow. Every event type with ids and values in range and out of it, the parameters, the transport, SysEx whole and broken, the store, restarts, blocks of 1 to 256 frames at six sample rates, with NaN and the infinities too (level 2). After every block: no trap, every sample written, a number and within -1..+1, the memory not grown; a watchdog catches a hang. Here 8 seeds of one device-minute each |
@@ -255,14 +301,14 @@ stand-in for Web MIDI, so it needs no MIDI port: `node tests/emulator-torture.mj
 It was run with 1.7.2 on 25 Nov 2026 (seeds 1 to 4 at level 1, seeds 1 and 5 at level 2) and passed. That is the
 Playground's host code, not the plugin's native half.
 
-All 26 pass on firmware 1.7.2 (`vibe-check`, the 24 checks and the short run of `stress-fuzz.mjs`): the output of
-`sh build.sh` has 26 lines that say `PASSED`. The 24 rows that print `ok` lines print 274 of them, counted in the
-output of the last run (15, 1, 4, 1, 1, 7, 6, 8, 11, 7, 7, 7, 8, 7, 20, 26, 21, 27, 8, 23, 1, 27, 15 and 16, in the
+All 27 pass on firmware 1.8.0 (`vibe-check`, the 25 checks and the short run of `stress-fuzz.mjs`): the output of
+`sh build.sh` has 27 lines that say `PASSED`. The 25 rows that print `ok` lines print 398 of them, counted in the
+output of the last run (15, 1, 4, 1, 1, 7, 6, 8, 11, 7, 7, 7, 8, 7, 20, 26, 124, 21, 27, 8, 23, 1, 27, 15 and 16, in the
 order of the table, which is the order they run in; the 8 are the fuzz run's seeds); `stress-song-way.sh` prints
 none and `vibe-check` prints marks of its own. They hear the output
-and read the song the device sends. Eight checks have no performance and run the firmware on `tests/host.mjs`
+and read the song the device sends. Nine checks have no performance and run the firmware on `tests/host.mjs`
 (`stress-fuzz.mjs` has a host of its own); some
-of them also compare the display's pixels, to tell that it changed or that the LINK light is on. None of the 26
+of them also compare the display's pixels, to tell that it changed or that the LINK light is on. None of the 27
 reads what a page or a toast says, and none sees how PERFORM's grid is drawn. Of the beat the checks see what FILL
 writes, where the click falls, the song's bytes, the store, and that the display's picture changes with it. They do
 not read the words (`BAR 6/8`, `BEAT 3/8: BAR 6/8`) or see the shades and the bar strip's lines, and they try
@@ -272,24 +318,46 @@ a song from a game and UNDO leave the beat (NEW and the factory reset are tried)
 across a change of pattern, a DAW's song position at a finer grid, and undo of RAMP and a song loaded from a game.
 Undo of FILL is checked on PERFORM only (F6). Of the mixer for the host the check sees the parameters through the
 SDK's host functions only: not a controller's faders and lights, not the plugin's view of them, and not that a song
-from a game or a mute on PERFORM is told to the host. Nobody has listened to the click or played any of it by hand,
-and nothing was run on the hardware or in the plugin.
+from a game or a mute on PERFORM is told to the host. Of the Box's ways the check sees what the firmware does with
+the events a host would send: not HOME's tables and the hints that name them, not the zones a real host keeps for
+itself (the soft keys' strip, a drag in a knob's column), and not a Box. It does not try ENTER alone, how long a
+tap's sound lasts, or SHIFT + encoder 1 pressed on SONG. Nobody has listened to the click, and nothing was run on
+the hardware. Firmware 1.8.0 was not played by hand anywhere and not run in the plugin (1.7.2 was: see
+[Status](#status)).
 
 ## Playing it
 
 The short version; [the manual](docs/MANUAL.md) is the long one.
 
 - **Two kits** – SFX (the game's sound effects, beside the song) and MUSIC (the instruments the song plays, through the
-  mixer), 16 sounds each. SHIFT + ENTER changes kit; the song pages choose MUSIC by themselves. The top line says which.
+  mixer), 16 sounds each. SHIFT + ENTER changes kit, and so do SHIFT + DATA pressed and a tap on the kit's name in the top line of a sound page; the song pages choose MUSIC by themselves. The top line says which.
 
-- **MENU** – the tour: SFX FORGE plays and names what it can do, a caption at a time (about 40 s: the sounds, shaping
+- **MENU**, or **SHIFT + PLAY** (firmware 1.8.0) – the tour: SFX FORGE plays and names what it can do, a caption at a time (about 40 s: the sounds, shaping
   one, MUTATE, notes, instruments, wavetables, the song, its layers, cued patterns, the link). Any touch ends it;
   everything it changed is put back. On the stage: the TOUR button.
 - **The display** – on the sound pages it shows the selected sound itself: its whole shape from start to end, and its
   wave (10 ms of it) – or, on ENV, FILTER and LFO, the envelope, the filter and the LFO as their knobs set them. It
   redraws as the knobs turn. Values read in their units (Hz, ms, %). The top line always shows the selected sound and
-  the song: playing or not, its pattern and tempo. **LEFT / RIGHT**: the sound page before / after.
-- **Pads** – the kit's 16 sounds. **Keys** – the selected sound as an instrument, in tune, up to 16 notes. **DATA** selects a sound.
+  the song: playing or not, its pattern and tempo. **LEFT / RIGHT**, or **A / B pressed**: the sound page before / after.
+- **Pads** – the kit's 16 sounds. **Keys** – the selected sound as an instrument, in tune, up to 16 notes. **DATA** selects a sound; pressed, it plays it (firmware 1.8.0).
+- **Without pads and keys** (firmware 1.8.0, for the VIBE Box) – every job has a second way. Not tried on a Box.
+
+  | Instead of | Without it |
+  |---|---|
+  | a pad | **DATA pressed**: the pad under the cursor. On the sound pages, MASTER and LINK the selected sound plays and its note goes to the game; SEQ: the framed step (REC lit: the selected sound, played in); AUTO: a point on the framed step; MIX: the selected sound's mute; SONG: the pattern shown becomes a bar; PERFORM: in SOUNDS it plays, in MUTES it mutes, in STEPS and PATTERN nothing |
+  | a pad, on the display | **a tap**: a tile on SEQ, AUTO, SONG and MIX is its pad, with SHIFT held it is SHIFT + that pad. A row of PERFORM is that sound's pad in SOUNDS and MUTES; in STEPS a tap on the grid switches that step of that sound, and a tap on the name hears and selects it |
+  | LEFT / RIGHT | **A pressed / B pressed**, with SHIFT too. A tap on one of the eight pattern letters (SEQ, AUTO, PERFORM) chooses that pattern |
+  | SHIFT + pad 1–8, 9–15, 16 on SONG | **encoder 1 pressed** adds the pattern shown as a bar, **encoder 2 pressed** takes the last bar away, with SHIFT all of them (it asks twice) |
+  | SHIFT + pad on MIX, on PERFORM in MUTES | **encoder 1 pressed** is the selected sound's mute on MIX and PERFORM, with SHIFT its solo |
+  | SHIFT + ENTER | **SHIFT + DATA pressed**, or a tap on the pill in the top line of a sound page or LINK. On SEQ, SONG, AUTO, PERFORM, MIX and MASTER the pill is LOOP / SONG, and a tap changes it |
+  | MENU | **SHIFT + PLAY** |
+  | SHIFT + MENU, twice | **SHIFT + STOP, twice**, while nothing plays |
+  | a key | notes over MIDI. A step's note is NOTE, encoder 2 on SEQ |
+
+  A sound that DATA pressed or a tap began is let go by itself after about 0.2 s; a sound whose pad or note is held
+  at that moment stays with the hand. Every other encoder pressed does nothing, and so does a tap while HOME's text
+  is shown. The marks of K1 to K6, the four values and the soft keys' strip are the SDK's own places for a finger,
+  not the firmware's. DATA pressed counts when it is let go: held, it is the SDK's FOCUS.
 - **F1 PRESET** – the next named sound onto the selected pad (SHIFT: the one before): 16 sound effects in the SFX
   kit; in the MUSIC kit 23 instruments – KICK, SNARE, HI-HAT, FM BASS, FM KEYS, BRASS, STRINGS, CHOIR, BELLS, ORGAN, …
   **F2–F6** – MUTATE (±15 %) · UNDO · RANDOM · EXPORT (SysEx) · SAVE.
@@ -310,13 +378,13 @@ The short version; [the manual](docs/MANUAL.md) is the long one.
   is SHIFT + F1. Opening SEQ, AUTO or PERFORM
   while it stands sets LOOP, opening SONG sets SONG; while it plays, or with REC lit, the pages leave it alone. PLAY
   itself never changes it. As it comes it is SONG: PLAY on a sound page plays the demo as arranged.
-- **Choosing a pattern** – LEFT / RIGHT on SEQ, SONG, AUTO and PERFORM: the pattern before / after (on SONG also
-  encoder 1 and pads 1–8; on PERFORM pads 1–8 after F4). While it stands: at once. While it plays: on the next bar line – until then the top line reads `A>C` and
+- **Choosing a pattern** – LEFT / RIGHT, or A / B pressed, on SEQ, SONG, AUTO and PERFORM: the pattern before / after (on SONG also
+  encoder 1 and pads 1–8 or a tap on their tiles; on PERFORM pads 1–8 after F4; on SEQ, AUTO and PERFORM a tap on one of the eight letters). While it stands: at once. While it plays: on the next bar line – until then the top line reads `A>C` and
   the title `EDIT C - PLAYS A`, and in the row of eight letters under the page the waiting one blinks. STOP before the
   bar line: the pattern you chose is the one shown, and the one the next PLAY starts.
 - **REC** – lighting it sets LOOP. REC + PLAY: what you play goes into the pattern that plays, on the step of its own
   grid nearest to each hit and as hard as it was hit, round after round – on the SEQ page the pads are then the kit and the keys the
-  notes, like on a groovebox (REC off: the pads are the steps again). On PERFORM, REC makes the pads SOUNDS, and F1
+  notes, like on a groovebox (REC off: the pads are the steps again); DATA pressed then plays the selected sound, and a tap on a tile its pad's. On PERFORM, REC makes the pads SOUNDS, and F1
   makes them steps again with REC still lit. The display stays on the pattern that plays. A
   metronome clicks on every beat while REC is on, higher on the bar line (SHIFT + REC: off); the beat is a quarter
   unless SHIFT + B chose another. There is no count-in. **F4 held is ERASE** while a
@@ -330,9 +398,9 @@ The short version; [the manual](docs/MANUAL.md) is the long one.
   the whole song with its tempo and mix. Not the sounds (F3 on the sound pages is their undo), and not a turn of
   tempo, swing or a fader.
 - **K5 SEQ** – the display shows 16 steps of the selected sound, big, each with its number and its note, and under them the eight
-  patterns as a strip of letters (every sound's steps at once: the stage). The pads are those 16 steps (a step switched on is heard); SHIFT + pad hears and selects that
+  patterns as a strip of letters (every sound's steps at once: the stage). The pads are those 16 steps (a step switched on is heard), and so is a tap on a tile; DATA pressed switches the step in the frame, which STEP moves. SHIFT + pad, or SHIFT + a tap, hears and selects that
   pad's sound, DATA walks the sounds. A step may carry a note: hold its pad and play a key, or turn NOTE (it moves along
-  the scale chosen with encoder B). Encoders: STEP · NOTE · VELOCITY (1–8: a step is drawn as high as it is hard) ·
+  the scale chosen with encoder B; without pads and keys NOTE is the way). Encoders: STEP · NOTE · VELOCITY (1–8: a step is drawn as high as it is hard) ·
   LENGTH (AUTO, or a number of steps up to one less than the grid: `>3` in the step's corner says it holds 3). A: the tempo, SHIFT + A: the swing. SHIFT + B: the beat. F1 LOOP or SONG ·
   F2 UNDO · F3 FILL: every beat (1/4 as the device comes), every 1/8, every 1/16, in a finer pattern also every 1/32, none · F4 CLEAR the sound's steps (ERASE while a take
   runs) · F5 COPY the pattern into the next empty one, and on to it: a variation to make · F6 SAVE. A sustained sound
@@ -341,7 +409,7 @@ The short version; [the manual](docs/MANUAL.md) is the long one.
   The title says it (`PATTERN A  1/16`). **SHIFT + F6** on SEQ, AUTO and PERFORM makes it finer, **SHIFT + F5** coarser, one
   level a press. Finer moves every step to the step that begins at the same moment: it sounds the same. Coarser with
   a step or a point between asks first (`AGAIN: H DROPS 3`) and drops them on the second press; F2 brings them back.
-  At 1/32 and 1/64 the pads and the tiles are 16 steps of the bar, and **SHIFT + LEFT / RIGHT** move to the 16 before
+  At 1/32 and 1/64 the pads and the tiles are 16 steps of the bar, and **SHIFT + LEFT / RIGHT**, or SHIFT + A / B pressed, move to the 16 before
   or after (`STEPS 17-32`); a strip in the footer shows the whole bar and which part is shown. The numbers of the
   steps that begin a sixteenth are brighter. COPY copies the grid, CLR PAT keeps it, NEW sets every pattern to 1/16.
   The song's bar is still counted in sixteenths, 1 to 16, and the click is on the beat whatever the grid is.
@@ -378,8 +446,8 @@ The short version; [the manual](docs/MANUAL.md) is the long one.
   chain), and the layers: INTENSITY as a level that rises over each sound's mark.
   - **LAYER**: every sound has a threshold and plays only while **INTENSITY** is at or above it. Low intensity: the
     kick alone. High: bass, snare, strings, lead, effects.
-  - **PATTERN** A–H (also pads 1–8): a chosen pattern takes over on the next bar line. **CHAIN**: walk patterns A…n by
-    itself (not used while there is an arrangement). Pads 9–16 set the intensity. A: the tempo, SHIFT + A: the swing.
+  - **PATTERN** A–H (also pads 1–8, or a tap on their tiles): a chosen pattern takes over on the next bar line. **CHAIN**: walk patterns A…n by
+    itself (not used while there is an arrangement). Pads 9–16, or a tap on their tiles, set the intensity in eighths; INTENSITY, encoder 3, sets it too. A: the tempo, SHIFT + A: the swing.
     Encoder B: the bar in sixteenths, 1–16, for every pattern (SHIFT + B: the beat). A pattern with a finer grid
     has a small `32` or `64` in the corner of its tile.
   - F1 LOOP or SONG · F2 UNDO · F3 CLR PAT: the shown pattern empty · F4 NEW: an empty song (SHIFT + F4: the DEMO
@@ -388,13 +456,15 @@ The short version; [the manual](docs/MANUAL.md) is the long one.
 - **The arrangement** (SONG page) – up to 32 bars, a pattern each, played in order and again from the top (PLAY starts at the first bar
   that has the shown pattern; if none has it, that pattern once and then from the top): SHIFT + pad
   1–8 adds that pattern as a bar, SHIFT + pad 9–15 takes the last bar away, SHIFT + pad 16 all of them (it asks
-  twice; then the chain plays again). In SONG a cued pattern that is in the arrangement goes on from its bar; one
+  twice; then the chain plays again). Without pads: encoder 1 pressed, or DATA pressed, adds the pattern shown as a
+  bar, encoder 2 pressed takes the last bar away, SHIFT + encoder 2 pressed all of them (it asks twice); SHIFT + a tap
+  on a tile is SHIFT + its pad. In SONG a cued pattern that is in the arrangement goes on from its bar; one
   that is not – a boss, a menu – takes over and stays until the next cue. In LOOP every chosen pattern stays.
 - **K5 a third time: AUTO** – automation, for any knob. A song has 24 lanes; each moves one knob of one sound – any
   of its own 25 values, its fader, its pan – or the master's delay time, feedback, room size, damping or drive. So a
   sound has as many lanes as it has knobs that should move. AUTO opens on the knob you turned last: turn it on its own
-  page, go to AUTO, and its lane is there (TARGET, encoder 3, chooses another). A pad puts a point on its step (where
-  the knob stands), VALUE (encoder 2) moves it; a point holds until the next one or the bar's end. F1 LOOP or SONG,
+  page, go to AUTO, and its lane is there (TARGET, encoder 3, chooses another). A pad, or a tap on its tile, puts a point on its step (where
+  the knob stands), and DATA pressed puts one on the step in the frame; VALUE (encoder 2) moves it; a point holds until the next one or the bar's end. F1 LOOP or SONG,
   F2 UNDO, F3 RAMP draws a straight line from point to point, F4 clears the lane, F5 COPY the pattern as on SEQ.
   Nothing is written into the sound or the mix: at every bar
   line each knob is back where you made it. In the engine it is one function (`sfx_auto` in `core/sfx_song.h`), asked
@@ -404,7 +474,7 @@ The short version; [the manual](docs/MANUAL.md) is the long one.
   pattern's grid). A step is brighter the harder it plays, the playhead is a column that moves, and the selected
   sound's row is lit. A sound's name is grey when it is not heard (muted, another one solo, or its layer off), with an
   M or an S beside a muted or solo one. Under the grid: the four values in one line, the eight pattern letters, and a
-  line that says what the pads are (`PADS: STEPS OF KICK`). K5 once more is SEQ again.
+  line that says what the pads are (`PADS / TAP: STEPS OF KICK`). K5 once more is SEQ again.
 
   | Key | The 16 pads are | |
   |---|---|---|
@@ -427,7 +497,11 @@ The short version; [the manual](docs/MANUAL.md) is the long one.
   | Encoders 1–4 | VOLUME and PAN of the selected sound (the mixer's), INTENSITY, the selected sound's LAYER |
   | A, B | the tempo (SHIFT + A: the swing); the bar's length in sixteenths (SHIFT + B: the beat) |
   | DATA | selects a sound |
-  | LEFT / RIGHT | the pattern before / after |
+  | LEFT / RIGHT, or A / B pressed | the pattern before / after |
+  | Encoder 1 pressed | the selected sound's mute; with SHIFT its solo (firmware 1.8.0) |
+  | DATA pressed | SOUNDS: the selected sound plays. MUTES: its mute. STEPS and PATTERN: nothing |
+  | A tap on a row | STEPS: on the grid, that step of that sound, any step of the pattern; on the name, the sound is heard and selected. SOUNDS: it plays. MUTES: its mute, with SHIFT its solo. PATTERN: nothing |
+  | A tap on a pattern letter | that pattern |
 
   REC pressed on PERFORM makes the pads SOUNDS, and so does opening the page with REC lit; switching REC off leaves
   the pads as they are. Opened while the song stands and REC is off, the page sets LOOP. There is no SAVE key on
@@ -437,7 +511,7 @@ The short version; [the manual](docs/MANUAL.md) is the long one.
   as a grid with the four values in a line under it (PERFORM). The knob being
   turned is written large across the middle for a moment.
 - **K4 again: MIX** – the mixer: a fader and a pan for every sound (encoders 1 and 2, for the selected one), DRIVE
-  on the sum, the OUTPUT volume. The pads mute a sound, SHIFT + pad solos it; F1 MUTE, F2 SOLO, F3 RESET, F4 ALL ON,
+  on the sum, the OUTPUT volume. The pads mute a sound, SHIFT + pad solos it, and a tap on a tile is its pad; DATA pressed or encoder 1 pressed mutes the selected sound, SHIFT + encoder 1 pressed solos it; F1 MUTE, F2 SOLO, F3 RESET, F4 ALL ON,
   F5 PLAY. From firmware 1.7.1 the host has the faders, the pans, the mutes, the solos and the selected sound as
   parameters ([The host's parameters](#the-hosts-parameters)): a mixer controller or a DAW moves what this page
   shows, and is told what is moved here. DRIVE is not among them.
@@ -465,7 +539,7 @@ The short version; [the manual](docs/MANUAL.md) is the long one.
     arrangement) with the arrangement under them (click a bar: its pattern; SHIFT or right-click: the arrangement
     ends before it – UNDO brings it back), TOUR.
 - **HOME** – what every control does on the page open now.
-- **SHIFT + MENU, twice** – factory reset: both kits and the song as they came, the beat a quarter again, and
+- **SHIFT + MENU, twice**, or **SHIFT + STOP, twice**, while nothing plays (firmware 1.8.0) – factory reset: both kits and the song as they came, the beat a quarter again, and
   saved so.
 
 ## The link (device ⇄ game engine)
@@ -536,7 +610,7 @@ The mixer's parameters stand four a sound (level, pan, mute, solo: sound 1's, th
   selected pad's number in whichever kit is chosen, as on the MIX page.
 
 Tested by `tests/check-mixer.mjs` on the built firmware, through the SDK's own host functions (`vibe_wasm_param_set`,
-`_value`, `_changed`). Not tried: a real mixer controller, the Playground. In the VIBE FM plugin in REAPER the 71 parameters were listed and Volume, a pan and the selected sound were set from the DAW, once, on 22 Dec 2026; no fader was automated and no mute or solo was set there. In the
+`_value`, `_changed`). Not tried: a real mixer controller, the Playground. In the VIBE FM plugin in REAPER, with firmware 1.7.2, the 71 parameters were listed and Volume, a pan and the selected sound were set from the DAW, once, on 22 Dec 2026; no fader was automated and no mute or solo was set there. In the
 plugin's Editor view the mixer is 17 more groups, and a mute or a solo is a plain value of two steps: the groups
 were seen there as far as MIX 7, the rest is read from the list.
 
@@ -560,7 +634,7 @@ version wrote it. Nothing about the sound or the messages above changes.
 | Byte | | Today |
 |---|---|---|
 | 0 | hardware: 0 unknown, 1 VIBE FM (the SDK's host – emulator, plugin, VIBE Box; the firmware cannot tell them apart) | 1 |
-| 1 2 3 | firmware version: major, minor, patch | 1 7 1 |
+| 1 2 3 | firmware version: major, minor, patch | 1 8 0 |
 | 4 | profile: 1 = what SFX FORGE 1.x offers on VIBE FM | 1 |
 | 5 | patch format (`SFX_PATCH_VERSION`) | 2 |
 | 6 | song format (`SFX_SONG_VERSION`) | 6 (firmware 1.4 and 1.5: 5) |
@@ -569,9 +643,9 @@ version wrote it. Nothing about the sound or the messages above changes.
 | 11 12 | automation lanes, bars in an arrangement | 24, 32 |
 | 13 14 15 | voices, engines, wavetables | 16, 5, 6 |
 | 16 | values in a patch (`SFX_P_COUNT`) | 25 |
-| 17 | flags: bit 0 has pads, bit 1 has encoders for the game (LINK page), bit 2 takes a song's sounds (`02` with slot 16–31), bit 3 takes telemetry (CC 10–17, ch 2) | 15 |
+| 17 | flags: bit 0 has pads (said on a VIBE Box too: see byte 0), bit 1 has encoders for the game (LINK page), bit 2 takes a song's sounds (`02` with slot 16–31), bit 3 takes telemetry (CC 10–17, ch 2) | 15 |
 
-The whole answer today, 24 bytes: `F0 7D 56 42 08 01 01 07 01 01 02 06 10 02 08 40 18 20 10 05 06 19 0F F7`.
+The whole answer today, 24 bytes: `F0 7D 56 42 08 01 01 08 00 01 02 06 10 02 08 40 18 20 10 05 06 19 0F F7`.
 
 - **Fields are only ever added at the end.** A reader takes the first 18 bytes and ignores what follows. A message
   with fewer than 18, or with a byte above 127, is not an identity.
@@ -678,8 +752,20 @@ device. Tested in `tests/dotnet` (a format-5 song renders bit for bit as before;
 same samples; both shapes of the song message) and by eight EditMode tests of the song's Inspector. Nobody has
 listened to a finer pattern in Unity, and the demo song and the showcase use sixteenths only.
 
-The numbers, as last run. With firmware 1.7.2 as it is now, on 25 Nov 2026, the firmware's own and the checks
-without Unity:
+The numbers, as last run. With firmware 1.8.0, on 22 Dec 2026, on Windows, built with the VIBE FM SDK 31 (its
+commit bf4b58f of 16 Dec 2026) and Zig 0.13.0:
+`sh build.sh` 27 lines `PASSED`, none failing, with 398 lines of `ok` (1.7.2 had 26 and 274; the 124 more are
+`tests/check-box.mjs`); `build/sfx-forge.wasm` is 288491 bytes, sha256
+`81830d95f46f83d3765261b262b1244a62879a3dbfeab42705a1b9857de8d9f5`; `vibe-check` passes and names SFX FORGE 1.8.0.
+The `audio.wav` and `midi.json` of every older performance (26 files) are byte for byte what the 1.7.2 source gives
+with the same SDK and Zig. `sh tests/stress-flows.sh` ended with `flows stress PASSED`, and
+`node tests/stress-fuzz.mjs build/sfx-forge.wasm --seeds 40 --jobs 8` with `stress-fuzz PASSED`. `tests/dotnet`
+`PASSED` with 205 lines of `ok`, on the build before the last two small changes (DATA pressed on PERFORM in STEPS,
+and SHIFT + STOP), which touch nothing it reads but the version. A build of 1.8.0 with SDK 27 passed all checks
+before those two changes too, with another hash, as another SDK gives; the final source was built and checked with
+SDK 31 only.
+
+With firmware 1.7.2, on 25 Nov 2026, the firmware's own and the checks without Unity:
 `sh build.sh` 26 lines `PASSED`, none failing, with 274 lines of `ok` (1.7.1 had 25 and 266; the 8 more are the
 seeds of the fuzz run), the same with the SDK in `.tools` (SDK 27) and
 with SDK 28; `build/sfx-forge.wasm` is 285292 bytes, sha256
@@ -693,7 +779,7 @@ and level 1 all 40 (the sample over full scale only), and level 2 all 40 (NaN, 6
 seeds 1 to 5 of 20 s passed, seed 7 of 120 s passed (about 760 thousand events and 130 thousand draws), seeds 1 to
 5 of 20 s with `hostile wild` passed; in its default mode it found nothing before the fixes either.
 `tests/midi-torture` sent nothing. The rest was last run
-with firmware 1.7.0 (with PERFORM and the beat) on 24 Nov 2026, and not again with 1.7.1 or 1.7.2:
+with firmware 1.7.0 (with PERFORM and the beat) on 24 Nov 2026, and not again with 1.7.1, 1.7.2 or 1.8.0:
 `tests/unity-inspectors` 171 of 171 EditMode tests; the demo project, headless on a
 copy, the showcase's 32 editor checks and 41 Play mode tests, of which 26 passed and 15 were skipped (the takes that
 need a device or the emulator or that record, and only run when asked for by name). The showcase's standalone build
@@ -703,8 +789,8 @@ The link is tested end to end against the SDK's emulator over a virtual MIDI cab
 24 Nov 2026: the six link tests passed, in one run, with the build that has PERFORM and the beat (on 23 Nov they
 passed with the 1.7.0 build of that day, before the beat; with 1.6.0 on 22 Nov). After that run one text of the
 display was corrected, the LINK page's footer (`CC 20-23` became `CC 20-25`): the link was not run again, neither
-with that corrected 1.7.0 build nor with firmware 1.7.1 or 1.7.2. Firmware 1.7.0 changed
-no message but the version in the identity, and neither did 1.7.1 or 1.7.2. What was run: a patch and the song from the device, the identity, a song
+with that corrected 1.7.0 build nor with firmware 1.7.1, 1.7.2 or 1.8.0. Firmware 1.7.0 changed
+no message but the version in the identity, and neither did 1.7.1, 1.7.2 or 1.8.0. What was run: a patch and the song from the device, the identity, a song
 and its sounds to the device, the game's messages leaving for the device. Every pattern in those songs has 16 steps: a song with
 a pattern at 1/32 or 1/64 was only handed to the built firmware and to the package's receiver by tests, not sent
 through a MIDI port. The recorded session, with SEND and EXPORT pressed on the device, was run once, on 23 Nov 2026,

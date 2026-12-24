@@ -86,7 +86,8 @@ flowchart LR
    ```
 
 3. **The control.** Set it where the key or encoder is handled, and say what happened with `say("...")`. Do not
-   call `undo_mark`: the setting is not in the song.
+   call `undo_mark`: the setting is not in the song. Choose a control that a VIBE Box has too, as SHIFT + B is: from
+   firmware 1.8.0 [every job has a way without pads](Firmware-Add-A-Page-Or-Key#every-job-has-a-way-without-pads).
 4. **The store.** In `fw_store.h`, give it a small file of its own (the beat's is `meter.bin`, one byte), and add
    a line to the header's list of files.
    - In `bank_save`: write the file only while the value is not the default, and remove it otherwise with
@@ -110,7 +111,7 @@ read them back, which the SDK's `wasmtest` cannot. Prove these six things:
 | 3 | switched on again, the setting is there | start a second device with the same `files` |
 | 4 | a file with a wrong byte leaves the default | put the byte into `files` before the device starts |
 | 5 | NEW leaves the setting | press it twice (it asks) and read the setting's effect |
-| 6 | the factory reset puts the default back | SHIFT + MENU twice |
+| 6 | the factory reset puts the default back | SHIFT + MENU twice (without MENU: SHIFT + STOP twice, while nothing plays) |
 
 Run it alone, then in the whole run:
 

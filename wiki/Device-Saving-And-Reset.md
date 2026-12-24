@@ -64,6 +64,9 @@ sequenceDiagram
   Note over U: a preset asset
 ```
 
+Without pads and ENTER: SHIFT + DATA pressed is the other kit, as is a tap on the kit's name in the top line of a
+sound page or LINK, and DATA turned selects the sound.
+
 | What | How it travels |
 |---|---|
 | the song, as in `song6.bin`: patterns, grids, arrangement, layers, mix, automation | **F5 SEND** on the SONG page |
@@ -91,7 +94,7 @@ What arrives in Unity and where it is saved: [Unity Send And Receive](Unity-Send
 | to empty the pattern you see | **F3 CLR PAT** on SONG | that pattern (its grid stays) | `PAT CLEARED - F2: UNDO` |
 | an empty song | **F4 NEW** on SONG, twice | the song, not your sounds | `PRESS AGAIN: NEW SONG`, then `NEW SONG - F2: UNDO` |
 | the demo song again | **SHIFT + F4** on SONG, twice | the song, not your sounds | `PRESS AGAIN: DEMO`, then `DEMO SONG - F2: UNDO` |
-| everything as it came | **SHIFT + MENU**, twice within three seconds | both kits, the song and the beat, **and what was saved** | `AGAIN: FACTORY RESET`, then `FACTORY RESET` |
+| everything as it came | **SHIFT + MENU**, twice within three seconds. Without MENU: **SHIFT + STOP**, twice, while nothing plays | both kits, the song and the beat, **and what was saved** | `AGAIN: FACTORY RESET`, then `FACTORY RESET` |
 
 The first three change only what you work on: F2 UNDO brings the song back, and the store still holds what you saved
 last. The factory reset saves at once, so there is no way back from it.
@@ -101,6 +104,13 @@ last. The factory reset saves at once, so there is no way back from it.
 The first press of SHIFT + MENU only asks. Leave it for three seconds and nothing happens. The second press stops
 what plays, puts both kits and the demo song back, forgets every undo and saves. If the store did not take the
 reset, the top line says `RESET - NOT SAVED`.
+
+**SHIFT + STOP** is the same reset for a device without MENU, as a VIBE Box (from firmware 1.8.0), with two rules:
+
+- **Only while nothing plays.** While the song runs, SHIFT + STOP stops it and asks nothing.
+- **Not too fast.** A press less than a third of a second after the SHIFT + STOP before it is not counted: STOP
+  hit twice by habit asks and does not reset. Press, read `AGAIN: FACTORY RESET`, press again within three
+  seconds.
 
 ## Undo, in one table
 
@@ -147,6 +157,6 @@ The whole table of cases is in the manual: [The song and older firmware](../docs
 
 - [The manual, section 17: Saving and resetting](../docs/MANUAL.md#17-saving-and-resetting): [the files](../docs/MANUAL.md#the-files), [the song and older firmware](../docs/MANUAL.md#the-song-and-older-firmware); [UNDO](../docs/MANUAL.md#undo)
 - [fw_store.h](../sfx-forge/fw_store.h) - `bank_save`, `bank_load`, `save_say`
-- [fw_events.h](../sfx-forge/fw_events.h) - `factory_reset`
+- [fw_events.h](../sfx-forge/fw_events.h) - `factory_reset`; `on_event`: SHIFT + MENU and SHIFT + STOP
 - [fw_edit.h](../sfx-forge/fw_edit.h) - the song's undo, and `confirm`: a key that asks twice
 - [check-store.mjs](../tests/check-store.mjs) and [check-reset.mjs](../tests/check-reset.mjs) - the scripts that check the store and the reset

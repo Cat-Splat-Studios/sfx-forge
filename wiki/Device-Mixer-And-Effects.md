@@ -25,17 +25,17 @@ after its fader, so a muted instrument sends nothing.
 
 | | What it is |
 |---|---|
-| **1** | every sound of the MUSIC kit as a tile, where its pad is: its name, its fader (the small mark is 100, as designed), its pan under it. A red **M**: muted, here HARP. A yellow **S**: solo. The frame is the selected sound |
+| **1** | every sound of the MUSIC kit as a tile, where its pad is: its name, its fader (the small mark is 100, as designed), its pan under it. A red **M**: muted, here HARP. A yellow **S**: solo. The frame is the selected sound. A tap on a tile is its pad |
 | **2** | VOLUME and PAN of the selected sound · DRIVE: saturation on the whole mix · OUTPUT volume |
-| **3** | what the pads do here: `PADS: MUTE`, `SHIFT + pad: solo` |
+| **3** | what the pads do here: `PADS / TAP: MUTE`, `SHIFT: solo · DATA pressed: mute` |
 | **4** | MUTE · SOLO · RESET · ALL ON · PLAY · SAVE |
 
 | Control | What it does | The top line says |
 |---|---|---|
-| **a pad** | mutes its sound and selects it. Again: it is heard again. The pads do not play here | |
-| **SHIFT + a pad** | solo: only soloed sounds play. Again: solo off | |
-| **DATA** | selects a sound without muting it | |
-| **encoder 1 · 2** | VOLUME (0 - 127; 100 is as designed) and PAN (`L64` - `C` - `R63`) of the selected sound | |
+| **a pad**, or a tap on its tile | mutes its sound and selects it. Again: it is heard again. The pads do not play here | |
+| **SHIFT + a pad**, or SHIFT + a tap | solo: only soloed sounds play. Again: solo off | |
+| **DATA** | selects a sound without muting it. **Pressed**: mutes the selected sound; again: it is heard again | |
+| **encoder 1 · 2** | VOLUME (0 - 127; 100 is as designed) and PAN (`L64` - `C` - `R63`) of the selected sound. **Encoder 1 pressed**: its mute; with SHIFT its solo | |
 | **encoder 3 · 4** | DRIVE on the sum · the OUTPUT volume | |
 | **F1 MUTE · F2 SOLO** | mute or solo the selected sound | `MUTED`, `UNMUTED` · `SOLO`, `SOLO OFF` |
 | **F3 RESET** | the selected sound's fader to 100 and its pan to the middle | `FADER RESET` |
@@ -43,8 +43,10 @@ after its fader, so a muted instrument sends nothing.
 | **F5 PLAY** | plays what the top line says, LOOP or SONG. Again: stops | |
 | **F6 SAVE** | both kits and the song | `SAVED` |
 
-The same faders and mutes are on PERFORM: encoders 1 and 2 there, and the pads after F3 MUTES
-([Device Perform](Device-Perform)).
+The same faders and mutes are on PERFORM: encoders 1 and 2 there, encoder 1 pressed, and the pads after F3 MUTES
+([Device Perform](Device-Perform)). Without pads (from firmware 1.8.0): on MIX mute is DATA pressed or
+encoder 1 pressed, and solo SHIFT + encoder 1 pressed; F1 MUTE and F2 SOLO were there before. On PERFORM encoder 1
+pressed does the same in every mode, and DATA pressed mutes after F3 MUTES.
 
 ## MASTER: press K4 once more
 
@@ -61,7 +63,7 @@ DELAY TIME is a note length, so it follows the tempo: `1/16`, `1/8`, `3/16`, `1/
 
 The soft keys are those of MIX. **F3 RESET** on this page puts the delay, the reverb and the drive back as a new
 song has them (3/16, 50 %, 72 %, 31 %, no drive) and leaves faders, pans, mutes and solos alone: `MASTER RESET`. The
-pads play their sounds here.
+pads play their sounds here, and DATA pressed plays the selected one.
 
 ## From a mixer controller or a DAW
 
@@ -109,8 +111,8 @@ The host lists them in the groups `MIX 1` to `MIX 16` and `MIX`, after the six p
 ## Echoes on the snare only
 
 1. Press **RETURN** for the first sound page. If the top line says SFX, press **SHIFT + ENTER**: you want the
-   MUSIC kit.
-2. Hit the SNARE's pad (pad 2), press **K4**: the second line says `EFFECT SENDS`. (If it says `MIXER`, you were on a
+   MUSIC kit. Without ENTER: SHIFT + DATA pressed, or a tap on the kit's name in the top line.
+2. Hit the SNARE's pad (pad 2; without pads turn **DATA** to it), press **K4**: the second line says `EFFECT SENDS`. (If it says `MIXER`, you were on a
    K4 page already: press K4 until `EFFECT SENDS`.)
 3. Turn **encoder 2**, DELAY, up.
 4. Press **K4** twice more for MASTER (`MASTER EFFECTS`). Turn **encoder 1** for the echo's time (`3/16` as the song comes) and
@@ -142,5 +144,5 @@ The host lists them in the groups `MIX 1` to `MIX 16` and `MIX`, after the six p
   and `mix_from_host`: the mixer to the host and from it
 - [fw_sounds.h](../sfx-forge/fw_sounds.h) - `PARAMS`: the host's parameters, the mixer's from `P_MIX`
 - [tests/check-mixer.mjs](../tests/check-mixer.mjs) - what a script checks of this
-- [fw_events.h](../sfx-forge/fw_events.h) - `HELP_MIX`, and what a pad does on MIX
+- [fw_events.h](../sfx-forge/fw_events.h) - `HELP_MIX`, and what a pad does on MIX; `data_job` and `push_job`: DATA and encoder 1 pressed
 - [sfx_song.h](../core/sfx_song.h) - `vol`, `pan`, `mute`, `solo`, `fx` in `sfx_song`; `SFX_M_*`: the master's values

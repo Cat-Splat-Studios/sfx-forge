@@ -32,7 +32,7 @@ The picture shows pattern A repeating: LOOP is lit, and the FM BASS is selected.
 | **5** | the arrangement | click a bar: its pattern · right-click: the arrangement ends before it (`BARS REMOVED`; UNDO brings it back) |
 | **18** | GRID: the grid of the pattern shown | click: finer · right-click: coarser |
 
-**TOUR**, top right, starts the tour, as MENU does; any click ends it. LINK beside it turns green once something
+**TOUR**, top right, starts the tour, as MENU and SHIFT + PLAY do; any click ends it. LINK beside it turns green once something
 has come in from a game.
 
 ## The right half: the pattern

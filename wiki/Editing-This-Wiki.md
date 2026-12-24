@@ -129,7 +129,7 @@ with a `WARN`). It prints one line for each problem and
 ends with a summary; its exit code is 1 when anything failed.
 
 ```
-wiki: 71 pages, 1639 links (1 more leave for the web), 95 pictures shown (85 files in wiki/img), 100 diagrams
+wiki: 71 pages, 1710 links (3 more leave for the web), 95 pictures shown (85 files in wiki/img), 101 diagrams
 check_wiki PASSED, 0 warning(s)
 ```
 

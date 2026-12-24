@@ -10,7 +10,7 @@ All commands run from the repository's root. On Windows use Git Bash for every `
 | Tool | Version used here | Needed for |
 |---|---|---|
 | Git Bash | any | every `sh` command (on Windows) |
-| VIBE FM SDK | a clone in `.tools/vibe-fm-sdk` | builds the firmware; its `wasmtest` and `vibe-check` run the checks |
+| VIBE FM SDK | a clone in `.tools/vibe-fm-sdk`. Firmware 1.8.0 was built with SDK 31 (the SDK's commit `bf4b58f` of 16 Dec 2026); 1.7.2 with SDK 27 and SDK 28 | builds the firmware; its `wasmtest` and `vibe-check` run the checks |
 | Zig | 0.13.0, in `.tools/zig-*`, on the PATH, or named in `ZIG=` | the C compiler: the firmware, the DLL, the two-thread tests |
 | Node | 18 or later (22.14 here) | the checks, `docs/shots.mjs` |
 | Python | 3 (3.13 here) | strips the `.wasm`; with Pillow: the figures |
@@ -81,7 +81,13 @@ What `build.sh` does, in order:
 5. With `quick` it stops here. Otherwise it runs `vibe-check` and every check
    ([Running The Tests](Running-The-Tests)).
 
-**What you see when it is right:** exit code 0, and 26 lines of the output say `PASSED`.
+**What you see when it is right:** exit code 0, and 27 lines of the output say `PASSED`.
+
+Firmware 1.8.0 (22 Dec 2026) was built with SDK 31 and Zig 0.13.0: `build/sfx-forge.wasm` is 288491 bytes, sha256
+`81830d95f46f83d3765261b262b1244a62879a3dbfeab42705a1b9857de8d9f5`. The firmware asks the SDK for the encoders'
+pushes (`vibe_extras_own`, in the SDK from its version 19), which a VIBE Box needs. A build with SDK 27
+passed every check too, before the last two small changes to the source; the final source was built and checked
+with SDK 31 only.
 
 **What you get:** `build/sfx-forge.wasm`, which you drop onto the SDK's emulator in a browser
 (<https://play.thefirmwarehub.com/>), and `build/sfx-forge.zip`, which you drop onto the VIBE FM plugin's window.

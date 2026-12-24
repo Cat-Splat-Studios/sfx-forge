@@ -9,7 +9,7 @@ Nothing here pushes anything. Publishing is the owner's step, after this list.
 
 ```mermaid
 flowchart TB
-  v["the new version, for example 1.8.0"]
+  v["the new version, for example 1.8.1"]
   a["place 1: sfx-forge/sfx-forge.c<br/>FW_MAJOR, FW_MINOR, FW_PATCH"]
   b["place 2: sfx-forge/firmware.json<br/>version"]
   c["place 3: tools/make_unity_package.py<br/>FIRMWARE_VERSION"]
@@ -50,9 +50,9 @@ lie. That is why a check compares them.
 
 6. `sh build.sh`. Look for three things:
    - the line `ok    the firmware's defines (1.8.0) and firmware.json ("1.8.0") say the same version`, with your
-     number;
+     number (1.8.0 is today's);
    - `vibe-check`'s line `Manifest    SFX FORGE 1.8.0`;
-   - 26 lines that say `PASSED`.
+   - 27 lines that say `PASSED`.
 7. Write down the new hash: `sha256sum build/sfx-forge.wasm`. It is another one with every version, because the
    version is in the code.
 8. `sh native/build.sh` if `core/` or `native/` changed, then
@@ -114,6 +114,9 @@ The Unity package has its own version: `VERSION` and `RELEASED` in `tools/make_u
       you.
 - [ ] No file that has a `.meta` was renamed or moved: scenes and assets name it by GUID.
 - [ ] The header comments of the files you touched still say what is true.
+- [ ] Whatever the change put on a pad, a key, ENTER, LEFT, MENU or RIGHT also has a way without them, HOME names
+      it, and `tests/check-box.mjs` proves it
+      ([the rule](Firmware-Add-A-Page-Or-Key#every-job-has-a-way-without-pads)).
 - [ ] The licence is named the same everywhere: `GPL-3.0-or-later` in the SPDX line of the source files that have
       one, in `sfx-forge/firmware.json`, in both `package.json` files and in the README's Licence section. A new
       file among siblings that carry the SPDX line gets it too.

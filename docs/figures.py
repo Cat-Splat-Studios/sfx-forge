@@ -127,12 +127,12 @@ annotated(
     [(306, 17), (200, 44), (72, 226), (252, 112), (471, 88), (312, 48), (173, 258), (300, 275), (238, 304)],
 )
 plain("perform-open")  # as the page opens: stopped, STEPS
-annotated("perform-mutes", "perform-mutes", [(68, 136), (330, 275), (159, 304)])  # M and a grey row, the hint, F3
+annotated("perform-mutes", "perform-mutes", [(68, 136), (358, 275), (159, 304)])  # M and a grey row, the hint, F3
 # A>B, EDIT B - PLAYS A, B blinks
 annotated("perform-pattern", "perform-pattern", [(380, 17), (232, 44), (121, 262)])
 # the REC dot, the hits, the red hint, F2
-annotated("perform-sounds", "perform-sounds", [(384, 17), (471, 100), (302, 275), (80, 304)])
-annotated("perform-32", "perform-32", [(200, 44), (372, 192), (312, 275)])  # 1/32, the frame, STEPS 17-32
+annotated("perform-sounds", "perform-sounds", [(384, 17), (471, 100), (333, 275), (80, 304)])
+annotated("perform-32", "perform-32", [(200, 44), (372, 192), (343, 275)])  # 1/32, the frame, STEPS 17-32
 
 # ---- the bar and the beat: 3/4 on SEQ, the same bar as 6/8, PERFORM in 6/8 while it plays, 7/8 -----------------------
 # EVERY 1/4, BAR 3/4 in the title, the three beats, the dark row beyond the bar
@@ -447,6 +447,38 @@ def cheat():
             )
     for n in range(4):
         ring(sx + 24 + n * 34, sy + 90, n + 1)
+
+    # (beside the LINK row: a VIBE Box has no pads, no keys, no ENTER and no LEFT / MENU / RIGHT. What does their
+    # jobs there, firmware 1.8.0; the rows are block()'s, the title stands at their left)
+    bx, by = 540, 612
+    d.text((bx, by + 2), "WITHOUT PADS", font=b, fill=ember)
+    d.text((bx, by + 26), "(VIBE BOX)", font=b, fill=ember)
+    d.text((bx, by + 56), "firmware 1.8.0", font=sm, fill=dim)
+    box = [
+        (
+            690,
+            118,
+            [
+                ("DATA pressed", "the pad under the cursor · SONG: adds a bar"),
+                ("A  B pressed", "LEFT  RIGHT, with SHIFT too"),
+                ("a tap", "a tile, a PERFORM row: its pad (SHIFT too)"),
+            ],
+        ),
+        (
+            1132,
+            158,
+            [
+                ("encoder 1  2 pressed", "SONG: add / take a bar · MIX, PERFORM: 1 mutes"),
+                ("SHIFT + PLAY", "the tour"),
+                ("SHIFT + STOP  x2", "factory reset, while nothing plays"),
+            ],
+        ),
+    ]
+    for x, kw, items in box:
+        for n, (a, t) in enumerate(items):
+            d.rounded_rectangle([x, by + n * 30, x + kw, by + n * 30 + 26], 6, fill=panel, outline=line)
+            d.text((x + 8, by + n * 30 + 4), a, font=sm, fill=text)
+            d.text((x + kw + 12, by + n * 30 + 4), t, font=sm, fill=dim)
 
     def block(x, y, title, items, kw=150):
         d.text((x, y), title, font=b, fill=ember)

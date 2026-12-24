@@ -20,6 +20,10 @@ the song is stopped and REC is off, the page sets LOOP: PLAY repeats the pattern
 | **8** | the eight patterns, and a line that says what the pads are now |
 | **9** | **F1 - F4: what the pads are.** The blue one is chosen. F5 FILL · F6 UNDO |
 
+**Without pads** (a VIBE Box has none; from firmware 1.8.0): a tap on a row is that sound's pad, a tap on one of
+the eight patterns (**8**) chooses it, and a tap on LOOP / SONG (**1**) changes it. The table below has a column
+for it.
+
 ## The pads, four ways
 
 ```mermaid
@@ -34,14 +38,16 @@ flowchart LR
 Each of F1 - F4 goes straight to its mode. Lighting **REC** on this page makes the pads SOUNDS, whatever they were;
 so does opening the page while REC is lit.
 
-| Key | The pads are | A pad | SHIFT + a pad | The line under the grid |
-|---|---|---|---|---|
-| **F1 STEPS** | 16 steps of the selected sound, as on SEQ. The page starts so | the step, on or off. Held while a key is played: the step gets the key's note | hear that pad's sound and select it | `PADS: STEPS OF KICK` |
-| **F2 SOUNDS** | the kit | plays its sound and selects it. With REC lit while it plays, the hit is recorded | the same | `PADS: PLAY THE KIT`. With REC lit: `PADS: THE KIT - REC READY: PLAY`, then `PADS: THE KIT - RECORDING` |
-| **F3 MUTES** | the mixer's mutes | mutes its sound and selects it. Again: it is heard again | solo: only soloed sounds play. Again: solo off | `PADS: MUTE - SHIFT + PAD: SOLO` |
-| **F4 PATTERN** | patterns and intensity, as on SONG | pads 1 - 8: pattern A - H, at once while stopped, on the next bar line while it plays. Pads 9 - 16: the intensity, in eight levels | the same | `PADS: 1-8 PATTERN - 9-16 INTENSITY` |
+| Key | The pads are | A pad | SHIFT + a pad | Without pads | The line under the grid |
+|---|---|---|---|---|---|
+| **F1 STEPS** | 16 steps of the selected sound, as on SEQ. The page starts so | the step, on or off. Held while a key is played: the step gets the key's note | hear that pad's sound and select it | tap a step in any row: that sound is selected and the step goes on or off. Any step of the bar, not only the framed 16. Tap a name: hear and select it. DATA pressed does nothing | `PADS / TAP: STEPS OF KICK` |
+| **F2 SOUNDS** | the kit | plays its sound and selects it. With REC lit while it plays, the hit is recorded | the same | tap a row, or press DATA for the selected sound: it plays and is let go by itself after about 0.2 s. Recorded as a pad's hit is | `PADS / TAP: PLAY THE KIT`. With REC lit: `PADS / TAP: THE KIT - REC READY: PLAY`, then `PADS / TAP: THE KIT - RECORDING` |
+| **F3 MUTES** | the mixer's mutes | mutes its sound and selects it. Again: it is heard again | solo: only soloed sounds play. Again: solo off | tap a row: mute; with SHIFT held: solo. DATA pressed: the selected sound's mute | `PADS / TAP: MUTE - WITH SHIFT: SOLO` |
+| **F4 PATTERN** | patterns and intensity, as on SONG | pads 1 - 8: pattern A - H, at once while stopped, on the next bar line while it plays. Pads 9 - 16: the intensity, in eight levels | the same | a row and DATA pressed do nothing here. Tap one of the eight patterns, or A or B pressed; the intensity is encoder 3 | `PADS: 1-8 PATTERN - 9-16 INTENSITY` |
 
 The page keeps the mode you chose when you leave it and come back, unless REC is lit then.
+
+In every mode **encoder 1 pressed** mutes the selected sound, and with SHIFT held it is its solo.
 
 **F3 MUTES**, while pattern A plays. Pads 7 and 16 were hit:
 
@@ -74,7 +80,7 @@ A mute stays when the pads become something else and when you leave the page: it
 |---|---|
 | **1** | the red dot: REC is lit |
 | **2** | the hits, where they landed |
-| **3** | in red, `PADS: THE KIT - RECORDING`: what the pads play now is recorded |
+| **3** | in red, `PADS / TAP: THE KIT - RECORDING`: what the pads play now is recorded |
 | **4** | F2 is blue. REC chose it |
 
 ## The other keys
@@ -90,40 +96,43 @@ While SHIFT is held, the six keys on the display show their second names.
 | **SHIFT + F3 ALL ON** | no mute, no solo | `ALL ON` |
 | **SHIFT + F4 COPY** | copies the pattern into the next empty one, and you are on the copy | `COPIED A > G`, or `NO EMPTY PATTERN` |
 | **SHIFT + F5 · F6** | the pattern's grid one level coarser · finer | [Device Finer Grids](Device-Finer-Grids) |
-| **LEFT · RIGHT** | the pattern before / after, on the bar line while it plays | |
-| **SHIFT + LEFT · RIGHT** | at 1/32 and 1/64: the 16 steps before / after | `STEPS 17-32` |
-| **DATA** | selects a sound: its row is lit | |
+| **LEFT · RIGHT**, or **A · B pressed** | the pattern before / after, on the bar line while it plays | |
+| **SHIFT + LEFT · RIGHT**, or SHIFT + A · B pressed | at 1/32 and 1/64: the 16 steps before / after | `STEPS 17-32` |
+| **DATA** | selects a sound: its row is lit. Pressed: see "Without pads" in the table above | |
 
 | Encoder | Value | What it is |
 |---|---|---|
-| **1** | VOLUME | the selected sound's fader, the one on MIX: 0 - 127, 100 is as designed |
+| **1** | VOLUME | the selected sound's fader, the one on MIX: 0 - 127, 100 is as designed. Pressed: its mute; with SHIFT its solo |
 | **2** | PAN | its place between left and right |
 | **3** | INTENSITY | which layers play: [Device Layers And Intensity](Device-Layers-And-Intensity) |
 | **4** | LAYER | the selected sound's mark: the intensity from which it plays |
-| **A** | | the tempo. SHIFT + A: the swing |
-| **B** | | the bar's length. SHIFT + B: the beat ([Device Time Signatures](Device-Time-Signatures)) |
+| **A** | | the tempo. SHIFT + A: the swing. Pressed: LEFT |
+| **B** | | the bar's length. SHIFT + B: the beat ([Device Time Signatures](Device-Time-Signatures)). Pressed: RIGHT |
 
 ## At a finer grid
 
 At 1/32 and 1/64 the grid still shows the whole bar, in narrower cells. The pads are 16 of its steps, and the frame
-says which. SHIFT + RIGHT and SHIFT + LEFT move the frame.
+says which. SHIFT + RIGHT and SHIFT + LEFT (or SHIFT + B and A pressed) move the frame. A tap reaches every step
+without moving it.
 
 ![PERFORM at 1/32: the frame round steps 17 - 32](img/perform-32.png)
 
 Here the pattern is at 1/32 (**1**), the frame is round steps 17 - 32 with a hi-hat roll in the last beat (**2**),
-and the line names them: `PADS: STEPS 17-32 OF HI-HAT` (**3**).
+and the line names them: `PADS / TAP: STEPS 17-32 OF HI-HAT` (**3**).
 
 ## Three things to know
 
 - **No ERASE and no SAVE on this page.** F4 is PATTERN here. To take a take back use F6 UNDO, or go to SEQ, where F4
   held is ERASE while REC plays. SAVE is F6 on SEQ: K5 once more.
 - **A step's note shows only on SEQ.** PERFORM shows that a step is on and how hard it plays. You can give a step a
-  note here (F1 STEPS, hold its pad, play a key); velocity and length are encoders 3 and 4 of SEQ.
+  note here (F1 STEPS, hold its pad, play a key); velocity and length are encoders 3 and 4 of SEQ. Without pads
+  the note too is set on SEQ: encoder 2 there.
 - **REC makes the pads the kit.** F1 makes them steps again, with REC still lit. Switching REC off leaves the pads
   as they are.
 
 Nobody has played this page by hand or listened to it yet. A script presses its keys and checks what the song then
-holds and plays; it does not look at the display: [What Is Tested](What-Is-Tested).
+holds and plays; it does not look at the display: [What Is Tested](What-Is-Tested). The ways without pads are
+checked the same way, by a second script. Nobody has held a VIBE Box with this firmware.
 
 ## Next
 
@@ -136,6 +145,7 @@ holds and plays; it does not look at the display: [What Is Tested](What-Is-Teste
 
 - [The manual, section 13: Perform](../docs/MANUAL.md#13-perform-the-whole-pattern-and-the-pads-four-ways): [the pads, four ways](../docs/MANUAL.md#the-pads-four-ways), [F5, F6 and the keys with SHIFT](../docs/MANUAL.md#f5-f6-and-the-keys-with-shift), [a beat from nothing, and playing it](../docs/MANUAL.md#a-beat-from-nothing-and-playing-it)
 - [fw_softkeys.h](../sfx-forge/fw_softkeys.h) - `soft_perform`, `perform_mode`
-- [fw_events.h](../sfx-forge/fw_events.h) - `perform_pad`: what a pad does in each of the four modes; `HELP_PERFORM`
+- [fw_events.h](../sfx-forge/fw_events.h) - `perform_pad`: what a pad does in each of the four modes; `data_job`, `push_job` and `touch_down`: DATA pressed, encoder 1 pressed and a tap; `HELP_PERFORM`
 - [fw_draw_pages.h](../sfx-forge/fw_draw_pages.h) - how the grid is drawn
 - [check-perform.mjs](../tests/check-perform.mjs) - the script that checks the page
+- [check-box.mjs](../tests/check-box.mjs) - the script that checks the ways without pads

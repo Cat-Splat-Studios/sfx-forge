@@ -44,8 +44,8 @@ of SEQ, SONG, AUTO and PERFORM names the bar after the pattern and its grid, whe
 **1. Press K5 until the second line says `SONG`** (twice from a sound page), and turn **B** four clicks to the
 left. The top line says `BAR: 12/16 = 3/4`: the bar has 12 sixteenths now.
 
-**2. Press K5 three times more**, for SEQ, and **RIGHT** until you are on an empty pattern: G in the demo song (H,
-if G holds a beat of yours). Turn **DATA** to KICK (pad 3) and press **F3 FILL** once.
+**2. Press K5 three times more**, for SEQ, and **RIGHT** (or **B pressed**) until you are on an empty pattern: G in
+the demo song (H, if G holds a beat of yours). Turn **DATA** to KICK (pad 3) and press **F3 FILL** once.
 
 ![A bar of 3/4 on the SEQ page](img/meter-34.png)
 

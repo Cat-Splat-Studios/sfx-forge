@@ -23,7 +23,9 @@ In a hurry? Watch [the tour of the device](../videos/sfx-forge-tour.mp4) (2:23) 
 ## Path 1: the device
 
 For a sound designer or a musician. You need a browser and the built firmware; no hardware
-([Device Quick Start](Device-Quick-Start) says where the file comes from).
+([Device Quick Start](Device-Quick-Start) says where the file comes from). The pages speak of pads and keys. From
+firmware 1.8.0 every job also has a way without them, for a VIBE Box, not yet tried on one:
+[FAQ](FAQ#does-it-work-on-a-vibe-box).
 
 **The first hour**
 
